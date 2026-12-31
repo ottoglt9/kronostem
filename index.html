@@ -1,0 +1,3036 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KronoSTEM" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F1115'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%233B82F6' stroke-width='2.6'/%3E%3Cpath d='M13 10.5V21.5M13 16L19 10.5M15 14.3L19.5 21.5' stroke='%23F5F5F7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>KronoSTEM — Dark Lab</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================
+       DESIGN TOKENS — DARK LAB (FISSO)
+       ========================================================= */
+    :root {
+      --bg-main: #0F1115;
+      --bg-card: #181B22;
+      --bg-elevated: #1F242E;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #E6EDF3;
+      --text-secondary: #8B949E;
+
+      /* Accento dinamico (aggiornato da JS in base alla fase) */
+      --accent: #3B82F6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-glow: rgba(59, 130, 246, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Griglia tecnica sottilissima di sfondo */
+    body {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.06), transparent 50%),
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    .lab-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Tipografia moderna stile Apple (iOS / watchOS / macOS) per il minutaggio */
+    .apple-timer-font {
+      font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      color: #F5F5F7;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1, "ss01" 1;
+    }
+
+    .timer-colon {
+      position: relative;
+      top: -0.06em;
+      opacity: 0.72;
+      margin: 0 0.01em;
+    }
+
+    /* Transizioni fluide anello 3-layer */
+    #progress-base {
+      transition: stroke 0.35s ease;
+    }
+    #progress-swept {
+      transition: stroke-dashoffset 0.25s linear;
+    }
+    #progress-head-halo {
+      transition: fill 0.35s ease;
+    }
+
+    @keyframes subtlePulse {
+      0%, 100% { filter: drop-shadow(0 0 6px var(--accent-glow)); }
+      50% { filter: drop-shadow(0 0 14px var(--accent-glow)); }
+    }
+    .ring-running {
+      animation: subtlePulse 3s ease-in-out infinite;
+    }
+
+    /* Switch stile Apple sincronizzati con il colore della fase (--accent) */
+    .apple-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 44px;
+      height: 25px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .apple-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .apple-slider {
+      position: absolute;
+      inset: 0;
+      background-color: #2A303C;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9999px;
+      transition: background-color 0.28s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.28s ease;
+    }
+    .apple-slider::before {
+      content: "";
+      position: absolute;
+      height: 19px;
+      width: 19px;
+      left: 2px;
+      top: 2px;
+      background-color: #F5F5F7;
+      border-radius: 9999px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .apple-switch input:checked + .apple-slider {
+      background-color: var(--accent);
+      border-color: transparent;
+      box-shadow: 0 0 10px var(--accent-soft);
+    }
+    .apple-switch input:checked + .apple-slider::before {
+      transform: translateX(19px);
+    }
+
+    /* Spia radio "ON AIR" lampeggiante per utenti live In Focus */
+    @keyframes onAirBlink {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 0 var(--accent-glow), 0 0 8px var(--accent);
+      }
+      50% {
+        opacity: 0.32;
+        transform: scale(0.84);
+        box-shadow: 0 0 0 5px rgba(59, 130, 246, 0), 0 0 2px var(--accent);
+      }
+    }
+    .on-air-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      animation: onAirBlink 1.35s ease-in-out infinite;
+    }
+
+    /* Modalità Zen: nasconde elementi non essenziali */
+    body.zen-mode .zen-hide {
+      display: none !important;
+    }
+    body.zen-mode #timer-layout {
+      grid-template-columns: 1fr !important;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    body.zen-mode #timer-card {
+      background: transparent;
+      border-color: transparent;
+      min-height: calc(100vh - 90px);
+      justify-content: center;
+    }
+    body.zen-mode #zen-exit-btn {
+      display: inline-flex !important;
+    }
+
+    /* Scrollbar discreta Dark Lab */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Input numerici senza freccette invasive */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen selection:bg-blue-500/30 selection:text-white">
+
+  <!-- =========================================================
+       HEADER PRINCIPALE (NASCOSTO IN MODALITÀ ZEN)
+       ========================================================= -->
+  <header class="zen-hide sticky top-0 z-30 border-b border-white/[0.07] bg-[#0F1115]/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand KronoSTEM -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#181B22] border border-white/[0.08] flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="11" stroke="var(--accent)" stroke-width="2.5" style="transition: stroke 0.35s ease;" />
+            <path d="M13 10.5V21.5M13 16L19 10.5M15 14.3L19.5 21.5" stroke="#F5F5F7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-semibold tracking-tight text-[#F5F5F7] text-sm sm:text-base flex items-center gap-2">
+            KronoSTEM
+            <span class="hidden sm:inline-block text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-white/[0.05] text-[#8B949E]">DARK LAB</span>
+          </div>
+          <div class="text-[11px] text-[#8B949E] hidden sm:block">Focus timer per materie scientifiche</div>
+        </div>
+      </div>
+
+      <!-- Navigazione Tab -->
+      <nav class="flex items-center bg-[#181B22] p-1 rounded-xl border border-white/[0.07]">
+        <button id="nav-timer" onclick="switchTab('timer')" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">
+          Timer
+        </button>
+        <button id="nav-stats" onclick="switchTab('stats')" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">
+          Statistiche
+        </button>
+        <button id="nav-class" onclick="switchTab('class')" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+          Classe
+          <span id="nav-live-indicator" class="hidden w-1.5 h-1.5 rounded-full" style="background-color: var(--accent);"></span>
+        </button>
+      </nav>
+
+      <!-- Azioni rapide header -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="pwa-install-btn" onclick="installPWA()" title="Installa KronoSTEM come app sul Desktop" class="hidden px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-white items-center gap-1.5 transition" style="background-color: var(--accent);">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span class="hidden sm:inline">Installa</span>
+        </button>
+
+        <button onclick="openMiniTimer()" title="Apri Mini-Timer rettangolare sempre visibile" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#181B22] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-medium text-[#E6EDF3] flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5 text-[#8B949E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor" />
+          </svg>
+          <span class="hidden md:inline">Mini-Timer</span>
+        </button>
+
+        <button onclick="toggleZenMode()" title="Modalità Zen (Tasto Z)" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#181B22] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-medium text-[#E6EDF3] flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5 text-[#8B949E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+          </svg>
+          <span class="hidden md:inline">Zen</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bottone flottante per uscire dalla Modalità Zen -->
+  <button id="zen-exit-btn" onclick="toggleZenMode()" class="hidden fixed top-5 right-5 z-40 px-3.5 py-2 rounded-xl bg-[#181B22]/90 hover:bg-[#1F242E] border border-white/[0.1] text-xs font-medium text-[#E6EDF3] items-center gap-2 backdrop-blur-md transition">
+    <span>Esci da Zen</span>
+    <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white/[0.07] rounded text-[#8B949E]">Z</kbd>
+  </button>
+
+  <!-- =========================================================
+       CONTENUTO PRINCIPALE
+       ========================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: TIMER & TASK ==================== -->
+    <section id="tab-timer" class="block">
+      <!-- Barra Preset Rapidi -->
+      <div class="zen-hide mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="selectPreset('stem')" data-preset="stem" class="preset-btn px-3.5 py-2 rounded-xl border text-xs font-medium transition">
+            STEM <span class="font-mono opacity-75 ml-1">50/10</span>
+          </button>
+          <button onclick="selectPreset('sprint')" data-preset="sprint" class="preset-btn px-3.5 py-2 rounded-xl border text-xs font-medium transition">
+            Sprint <span class="font-mono opacity-75 ml-1">25/5</span>
+          </button>
+          <button onclick="selectPreset('deep')" data-preset="deep" class="preset-btn px-3.5 py-2 rounded-xl border text-xs font-medium transition">
+            Deep <span class="font-mono opacity-75 ml-1">90/20</span>
+          </button>
+          <button onclick="selectPreset('custom')" data-preset="custom" class="preset-btn px-3.5 py-2 rounded-xl border text-xs font-medium transition">
+            Custom
+          </button>
+        </div>
+
+        <!-- Mini riepilogo rapido di oggi -->
+        <div class="flex items-center gap-3 text-xs text-[#8B949E] bg-[#181B22] border border-white/[0.07] px-3.5 py-2 rounded-xl">
+          <div class="flex items-center gap-1.5">
+            <span>Oggi:</span>
+            <strong id="quick-today-mins" class="text-[#E6EDF3] font-mono">0m</strong>
+          </div>
+          <span class="opacity-30">|</span>
+          <div class="flex items-center gap-1.5">
+            <span>Cicli:</span>
+            <strong id="quick-today-cycles" class="text-[#E6EDF3] font-mono">0</strong>
+          </div>
+          <span class="opacity-30">|</span>
+          <div class="flex items-center gap-1.5">
+            <span>Streak:</span>
+            <strong id="quick-streak" class="text-[#E6EDF3] font-mono">0g</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pannello Personalizzazione (visibile solo con preset Custom) -->
+      <div id="custom-panel" class="zen-hide hidden mb-6 lab-card rounded-2xl p-4">
+        <div class="flex flex-wrap items-end gap-4">
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-[#8B949E] mb-1">Focus (min)</label>
+            <input id="custom-focus" type="number" min="1" max="180" value="50" onchange="applyCustomPreset()" class="w-24 bg-[#0F1115] border border-white/[0.1] rounded-lg px-3 py-1.5 text-sm font-mono text-[#E6EDF3] focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-[#8B949E] mb-1">Pausa breve (min)</label>
+            <input id="custom-short" type="number" min="1" max="60" value="10" onchange="applyCustomPreset()" class="w-24 bg-[#0F1115] border border-white/[0.1] rounded-lg px-3 py-1.5 text-sm font-mono text-[#E6EDF3] focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-[#8B949E] mb-1">Pausa lunga (min)</label>
+            <input id="custom-long" type="number" min="1" max="90" value="25" onchange="applyCustomPreset()" class="w-24 bg-[#0F1115] border border-white/[0.1] rounded-lg px-3 py-1.5 text-sm font-mono text-[#E6EDF3] focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-[#8B949E] mb-1">Cicli / Pausa lunga</label>
+            <input id="custom-cycles" type="number" min="1" max="8" value="2" onchange="applyCustomPreset()" class="w-24 bg-[#0F1115] border border-white/[0.1] rounded-lg px-3 py-1.5 text-sm font-mono text-[#E6EDF3] focus:outline-none focus:border-blue-500" />
+          </div>
+          <button onclick="applyCustomPreset(true)" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-white transition" style="background-color: var(--accent);">
+            Applica
+          </button>
+        </div>
+      </div>
+
+      <!-- Layout a 2 colonne: Timer a sinistra, Task & Impostazioni a destra -->
+      <div id="timer-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- COLONNA SINISTRA: TIMER CENTRALE -->
+        <div id="timer-card" class="lg:col-span-7 lab-card rounded-3xl p-6 sm:p-8 flex flex-col items-center">
+          <!-- Selettore manuale della fase -->
+          <div class="zen-hide flex items-center gap-1 bg-[#0F1115] p-1 rounded-xl border border-white/[0.07] mb-7">
+            <button onclick="switchPhase('focus')" data-phase="focus" class="phase-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition">Focus</button>
+            <button onclick="switchPhase('short')" data-phase="short" class="phase-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition">Pausa breve</button>
+            <button onclick="switchPhase('long')" data-phase="long" class="phase-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition">Pausa lunga</button>
+          </div>
+
+          <!-- ANELLO CIRCOLARE SVG 3-LAYER (ARCO PERCORSO NERO PURO) + TIMER STILE APPLE -->
+          <div class="relative w-[280px] h-[280px] sm:w-[340px] sm:h-[340px] flex items-center justify-center mb-6">
+            <svg class="w-full h-full overflow-visible" viewBox="0 0 320 320">
+              <defs>
+                <filter id="ring-glow" x="-25%" y="-25%" width="150%" height="150%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <filter id="dot-glow" x="-80%" y="-80%" width="260%" height="260%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Canale incassato con bordi hairline 1px per staccare nettamente il nero puro -->
+              <circle cx="160" cy="160" r="137.5" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+              <circle cx="160" cy="160" r="126.5" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+
+              <!-- Layer 1: Arco rimanente nel colore attivo della fase -->
+              <circle id="progress-base" cx="160" cy="160" r="132" fill="none" stroke="var(--accent)" stroke-width="10" filter="url(#ring-glow)" />
+
+              <!-- Layer 2: Arco già percorso che diventa nero puro (#000000) in senso orario da ore 12 -->
+              <circle id="progress-swept" cx="160" cy="160" r="132" fill="none" stroke="#000000" stroke-width="11" stroke-dasharray="829.38" stroke-dashoffset="829.38" transform="rotate(-90 160 160)" />
+
+              <!-- Layer 3: Pallino luminoso di testa (alone colorato + nucleo bianco) -->
+              <g id="progress-head" transform="translate(160, 28)">
+                <circle id="progress-head-halo" cx="0" cy="0" r="7" fill="var(--accent)" filter="url(#dot-glow)" />
+                <circle cx="0" cy="0" r="3.6" fill="#FFFFFF" />
+              </g>
+            </svg>
+
+            <!-- Centro: Fase + Tempo residuo stile Apple + Task attiva -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+              <span id="phase-badge" class="text-[11px] font-semibold uppercase tracking-[0.18em] mb-2.5 px-2.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">
+                Focus
+              </span>
+              <div id="time-display" class="apple-timer-font text-[3.75rem] sm:text-[4.75rem] leading-none select-none">
+                50<span class="timer-colon">:</span>00
+              </div>
+              <div id="active-task-label" class="mt-3 text-xs text-[#8B949E] max-w-[210px] truncate">
+                Nessuna task selezionata
+              </div>
+            </div>
+          </div>
+
+          <!-- Indicatori visivi dei cicli fino alla pausa lunga -->
+          <div class="flex items-center gap-2.5 mb-7" title="Cicli completati verso la pausa lunga">
+            <div id="cycle-dots" class="flex items-center gap-2"></div>
+            <span id="cycle-counter-text" class="text-[11px] font-mono text-[#8B949E] ml-1">0/2 cicli</span>
+          </div>
+
+          <!-- Controlli Principali -->
+          <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+            <button onclick="resetTimer()" title="Reset (Tasto R)" class="w-11 h-11 rounded-2xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-[#8B949E] hover:text-[#E6EDF3] flex items-center justify-center transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            </button>
+
+            <button id="start-btn" onclick="toggleTimer()" class="h-12 px-9 rounded-2xl font-semibold text-sm text-white flex items-center gap-2.5 shadow-lg transition transform active:scale-[0.98]" style="background-color: var(--accent); box-shadow: 0 8px 24px -6px var(--accent-glow);">
+              <svg id="icon-play" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+              <svg id="icon-pause" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+              <span id="start-label">Inizia</span>
+            </button>
+
+            <button onclick="addFiveMinutes()" title="Modalità Flow: aggiungi 5 minuti (Tasto +)" class="h-11 px-3.5 rounded-2xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-mono font-semibold text-[#E6EDF3] flex items-center gap-1 transition">
+              <span>+5m</span>
+            </button>
+
+            <button onclick="skipPhase()" title="Passa alla fase successiva" class="w-11 h-11 rounded-2xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-[#8B949E] hover:text-[#E6EDF3] flex items-center justify-center transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                <line x1="19" y1="5" x2="19" y2="19"></line>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Legenda scorciatoie da tastiera -->
+          <div class="zen-hide mt-7 pt-5 border-t border-white/[0.06] w-full flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-[#8B949E]">
+            <span><kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] font-mono text-[#E6EDF3]">Spazio</kbd> Start/Pausa</span>
+            <span><kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] font-mono text-[#E6EDF3]">R</kbd> Reset</span>
+            <span><kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] font-mono text-[#E6EDF3]">+</kbd> +5 min</span>
+            <span><kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] font-mono text-[#E6EDF3]">Z</kbd> Zen</span>
+          </div>
+        </div>
+
+        <!-- COLONNA DESTRA: AUTOMAZIONI, SUONI & TASK/MATERIE -->
+        <div class="zen-hide lg:col-span-5 flex flex-col gap-6">
+
+          <!-- Card Automazioni & Notifiche (con Switch stile Apple dinamici) -->
+          <div class="lab-card rounded-3xl p-5">
+            <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-[#8B949E] mb-4">Automazioni & Avvisi</h2>
+
+            <div class="space-y-3.5">
+              <!-- Auto-avvio pausa -->
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-sm font-medium text-[#E6EDF3]">Auto-avvio pausa</div>
+                  <div class="text-[11px] text-[#8B949E]">Avvia subito la pausa a fine focus</div>
+                </div>
+                <label class="apple-switch">
+                  <input id="toggle-auto-break" type="checkbox" onchange="updateSettings()" />
+                  <span class="apple-slider"></span>
+                </label>
+              </div>
+
+              <!-- Auto-avvio focus -->
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-sm font-medium text-[#E6EDF3]">Auto-avvio focus</div>
+                  <div class="text-[11px] text-[#8B949E]">Riparte automaticamente a fine pausa</div>
+                </div>
+                <label class="apple-switch">
+                  <input id="toggle-auto-focus" type="checkbox" onchange="updateSettings()" />
+                  <span class="apple-slider"></span>
+                </label>
+              </div>
+
+              <div class="h-px bg-white/[0.06] my-1"></div>
+
+              <!-- Doppio Beep -->
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <div>
+                    <div class="text-sm font-medium text-[#E6EDF3]">Suono doppio beep</div>
+                    <div class="text-[11px] text-[#8B949E]">Avviso acustico pulito a fine fase</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="playDoubleBeep()" title="Prova suono" class="px-2 py-1 rounded-lg bg-[#0F1115] border border-white/[0.08] text-[11px] text-[#8B949E] hover:text-[#E6EDF3] transition">
+                    Test
+                  </button>
+                  <label class="apple-switch">
+                    <input id="toggle-sound" type="checkbox" checked onchange="updateSettings()" />
+                    <span class="apple-slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Notifiche Desktop -->
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-sm font-medium text-[#E6EDF3]">Notifiche desktop</div>
+                  <div id="notif-status-text" class="text-[11px] text-[#8B949E]">Avviso quando lavori su altre finestre</div>
+                </div>
+                <button id="notif-btn" onclick="requestNotificationPermission()" class="px-3 py-1.5 rounded-lg bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-medium text-[#E6EDF3] transition">
+                  Attiva
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Task & Materie -->
+          <div class="lab-card rounded-3xl p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-[#8B949E]">Task & Materie</h2>
+              <button onclick="clearCompletedTasks()" class="text-[11px] text-[#8B949E] hover:text-[#E6EDF3] transition">
+                Pulisci completate
+              </button>
+            </div>
+
+            <!-- Form aggiunta nuova task -->
+            <form onsubmit="addTask(event)" class="space-y-2.5 mb-4">
+              <input id="task-title-input" type="text" placeholder="Es. Esercizi integrali doppi..." required class="w-full bg-[#0F1115] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#E6EDF3] placeholder-[#8B949E]/70 focus:outline-none focus:border-blue-500" />
+              <div class="flex items-center gap-2">
+                <select id="task-subject-select" class="flex-1 bg-[#0F1115] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-[#E6EDF3] focus:outline-none focus:border-blue-500"></select>
+                <div class="flex items-center bg-[#0F1115] border border-white/[0.08] rounded-xl px-2.5 py-1.5" title="Cicli stimati">
+                  <span class="text-[11px] text-[#8B949E] mr-1.5">Cicli</span>
+                  <input id="task-est-input" type="number" min="1" max="20" value="2" class="w-10 bg-transparent text-xs font-mono text-center text-[#E6EDF3] focus:outline-none" />
+                </div>
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white transition shrink-0" style="background-color: var(--accent);">
+                  + Aggiungi
+                </button>
+              </div>
+            </form>
+
+            <!-- Aggiunta rapida nuova materia -->
+            <div class="mb-4 flex items-center gap-2">
+              <input id="new-subject-name" type="text" placeholder="Nuova materia (es. Meccanica)..." class="flex-1 bg-[#0F1115]/70 border border-white/[0.06] rounded-lg px-2.5 py-1.5 text-xs text-[#E6EDF3] placeholder-[#8B949E]/60 focus:outline-none focus:border-blue-500" />
+              <input id="new-subject-color" type="color" value="#8B5CF6" title="Colore materia" class="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer" />
+              <button type="button" onclick="addSubject()" class="px-2.5 py-1.5 rounded-lg bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-[11px] text-[#E6EDF3] transition">
+                + Materia
+              </button>
+            </div>
+
+            <!-- Lista Task -->
+            <div id="task-list" class="space-y-2 max-h-[320px] overflow-y-auto pr-1"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: STATISTICHE & CALENDARIO ==================== -->
+    <section id="tab-stats" class="hidden space-y-6">
+      <!-- KPI Principali -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="lab-card rounded-2xl p-4 sm:p-5">
+          <div class="text-[11px] uppercase tracking-wider text-[#8B949E]">Studio Oggi</div>
+          <div id="stat-today-time" class="mt-1.5 text-2xl sm:text-3xl font-mono font-semibold text-[#F5F5F7]">0m</div>
+          <div id="stat-today-cycles" class="mt-1 text-xs text-[#8B949E]">0 cicli completati</div>
+        </div>
+
+        <div class="lab-card rounded-2xl p-4 sm:p-5">
+          <div class="text-[11px] uppercase tracking-wider text-[#8B949E]">Streak Attuale</div>
+          <div id="stat-streak" class="mt-1.5 text-2xl sm:text-3xl font-mono font-semibold text-[#F5F5F7]">0g</div>
+          <div class="mt-1 text-xs text-[#8B949E]">Giorni consecutivi</div>
+        </div>
+
+        <div class="lab-card rounded-2xl p-4 sm:p-5">
+          <div class="text-[11px] uppercase tracking-wider text-[#8B949E]">Totale Mese</div>
+          <div id="stat-month-time" class="mt-1.5 text-2xl sm:text-3xl font-mono font-semibold text-[#F5F5F7]">0h 0m</div>
+          <div id="stat-month-days" class="mt-1 text-xs text-[#8B949E]">0 giorni attivi</div>
+        </div>
+
+        <div class="lab-card rounded-2xl p-4 sm:p-5">
+          <div class="text-[11px] uppercase tracking-wider text-[#8B949E]">Totale Storico</div>
+          <div id="stat-all-time" class="mt-1.5 text-2xl sm:text-3xl font-mono font-semibold text-[#F5F5F7]">0h 0m</div>
+          <div id="stat-all-cycles" class="mt-1 text-xs text-[#8B949E]">0 cicli totali</div>
+        </div>
+      </div>
+
+      <!-- Griglia Calendario Mensile + Dettaglio Giorno -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Calendario Mensile -->
+        <div class="lg:col-span-7 lab-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h2 id="calendar-month-title" class="text-base sm:text-lg font-semibold text-[#F5F5F7] capitalize">Mese Anno</h2>
+              <p class="text-xs text-[#8B949E] mt-0.5">Pallino pieno = almeno 1 ciclo · Clicca un giorno per i dettagli</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeCalendarMonth(-1)" class="w-8 h-8 rounded-lg bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] flex items-center justify-center text-[#E6EDF3] transition">‹</button>
+              <button onclick="goToCalendarToday()" class="px-2.5 h-8 rounded-lg bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs text-[#E6EDF3] transition">Oggi</button>
+              <button onclick="changeCalendarMonth(1)" class="w-8 h-8 rounded-lg bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] flex items-center justify-center text-[#E6EDF3] transition">›</button>
+            </div>
+          </div>
+
+          <!-- Intestazione giorni (Lunedì - Domenica) -->
+          <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-medium text-[#8B949E] mb-2">
+            <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div>
+          </div>
+
+          <!-- Celle Calendario -->
+          <div id="calendar-grid" class="grid grid-cols-7 gap-2"></div>
+
+          <!-- Legenda -->
+          <div class="mt-5 pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-xs text-[#8B949E]">
+            <div class="flex items-center gap-4">
+              <span class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent);"></span>
+                Almeno 1 ciclo
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full border border-white/30"></span>
+                Nessun ciclo
+              </span>
+            </div>
+            <button onclick="copyDailySummary()" class="text-xs font-medium text-[#E6EDF3] hover:underline">
+              Copia riepilogo giorno selezionato
+            </button>
+          </div>
+        </div>
+
+        <!-- Dettaglio Giorno Selezionato -->
+        <div class="lg:col-span-5 lab-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider text-[#8B949E]">Dettaglio giorno</span>
+              <h3 id="day-detail-title" class="text-base font-semibold text-[#F5F5F7] capitalize mt-0.5">—</h3>
+            </div>
+            <div class="text-right">
+              <div id="day-detail-total" class="text-lg font-mono font-semibold text-[#F5F5F7]">0m</div>
+              <div id="day-detail-cycles" class="text-[11px] text-[#8B949E]">0 cicli</div>
+            </div>
+          </div>
+
+          <!-- Suddivisione per Materia -->
+          <div class="mb-5">
+            <div class="text-xs font-medium text-[#8B949E] mb-2.5">Per materia</div>
+            <div id="day-subject-breakdown" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Registro sessioni -->
+          <div>
+            <div class="text-xs font-medium text-[#8B949E] mb-2.5">Sessioni completate</div>
+            <div id="day-session-log" class="space-y-2 max-h-[240px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gestione Backup & Dati Locali -->
+      <div class="lab-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="text-sm font-medium text-[#E6EDF3]">Archivio locale (localStorage)</div>
+          <div class="text-xs text-[#8B949E]">I tuoi dati restano privati su questo browser. Esporta un backup JSON quando vuoi.</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportData()" class="px-3.5 py-2 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-medium text-[#E6EDF3] transition">
+            Esporta JSON
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-medium text-[#E6EDF3] cursor-pointer transition">
+            Importa JSON
+            <input type="file" accept="application/json" onchange="importData(event)" class="hidden" />
+          </label>
+          <button onclick="openResetModal()" class="px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-xs font-medium text-red-400 transition">
+            Reset dati
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CLASSE & CLASSIFICA ==================== -->
+    <section id="tab-class" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Profilo & Gestione Classe -->
+        <div class="lg:col-span-4 space-y-5">
+          <!-- Profilo Studente -->
+          <div class="lab-card rounded-3xl p-5">
+            <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-[#8B949E] mb-3">Il tuo profilo</h2>
+            <label class="block text-xs text-[#8B949E] mb-1.5">Nickname in classifica</label>
+            <div class="flex gap-2">
+              <input id="nickname-input" type="text" maxlength="20" placeholder="Es. Marco" class="flex-1 bg-[#0F1115] border border-white/[0.08] rounded-xl px-3 py-2 text-sm text-[#E6EDF3] focus:outline-none focus:border-blue-500" />
+              <button onclick="saveNickname()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white transition" style="background-color: var(--accent);">
+                Salva
+              </button>
+            </div>
+            <p class="mt-2.5 text-[11px] text-[#8B949E]">
+              Quando il timer è in Focus, i compagni vedono solo <span class="text-[#E6EDF3] font-medium">In Focus</span> con la spia ON AIR (mai la materia).
+            </p>
+          </div>
+
+          <!-- Crea / Unisciti alla Classe -->
+          <div class="lab-card rounded-3xl p-5">
+            <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-[#8B949E] mb-3">Classe di studio</h2>
+
+            <!-- Vista quando NON si è in una classe -->
+            <div id="class-join-box" class="space-y-4">
+              <div>
+                <label class="block text-xs text-[#8B949E] mb-1.5">Crea una nuova classe</label>
+                <div class="flex gap-2">
+                  <input id="create-class-name" type="text" maxlength="28" placeholder="Es. Ingegneria Squad" class="flex-1 bg-[#0F1115] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-[#E6EDF3] focus:outline-none focus:border-blue-500" />
+                  <button onclick="createClassroom()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white shrink-0 transition" style="background-color: var(--accent);">
+                    Crea
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 text-[11px] text-[#8B949E]">
+                <div class="flex-1 h-px bg-white/[0.07]"></div>
+                <span>oppure</span>
+                <div class="flex-1 h-px bg-white/[0.07]"></div>
+              </div>
+
+              <div>
+                <label class="block text-xs text-[#8B949E] mb-1.5">Unisciti con codice o link</label>
+                <div class="flex gap-2">
+                  <input id="join-class-code" type="text" placeholder="KRN-4821" class="flex-1 bg-[#0F1115] border border-white/[0.08] rounded-xl px-3 py-2 text-xs font-mono uppercase text-[#E6EDF3] focus:outline-none focus:border-blue-500" />
+                  <button onclick="joinClassroom()" class="px-3.5 py-2 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.1] text-xs font-medium text-[#E6EDF3] shrink-0 transition">
+                    Entra
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Vista quando SI È in una classe -->
+            <div id="class-active-box" class="hidden space-y-4">
+              <div class="p-3.5 rounded-2xl bg-[#0F1115] border border-white/[0.07]">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div id="active-class-name" class="text-sm font-semibold text-[#F5F5F7]">Classe</div>
+                    <div class="text-xs font-mono text-[#8B949E] mt-0.5">Codice: <span id="active-class-code" class="text-[#E6EDF3]">KRN-0000</span></div>
+                  </div>
+                  <span id="sync-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.06] text-[#8B949E]">Locale</span>
+                </div>
+              </div>
+
+              <button onclick="copyInviteLink()" class="w-full py-2.5 rounded-xl text-xs font-semibold text-white flex items-center justify-center gap-2 transition" style="background-color: var(--accent);">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+                Copia link d'invito
+              </button>
+
+              <div class="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+                <label class="flex items-center gap-2 text-xs text-[#8B949E] cursor-pointer">
+                  <input id="toggle-demo-peers" type="checkbox" onchange="toggleDemoPeers()" class="rounded bg-[#0F1115] border-white/20" />
+                  <span>Mostra anteprima compagni</span>
+                </label>
+                <button onclick="leaveClassroom()" class="text-xs text-red-400 hover:text-red-300 transition">Esci</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nota costo zero Firebase -->
+          <div class="rounded-2xl border border-white/[0.06] bg-[#181B22]/60 p-4 text-[11px] text-[#8B949E] leading-relaxed">
+            <strong class="text-[#E6EDF3]">Sincronizzazione Cloud attiva (0 €):</strong> collegata a Firebase Spark (<code class="font-mono text-[#E6EDF3]">kronostem-22</code>). Crea una classe e condividi il link con i tuoi amici per la classifica live.
+          </div>
+        </div>
+
+        <!-- Classifica Live -->
+        <div class="lg:col-span-8 lab-card rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold text-[#F5F5F7]">Classifica Classe</h2>
+              <p class="text-xs text-[#8B949E] mt-0.5">Ordinata per minuti di studio effettivi</p>
+            </div>
+
+            <!-- Filtro Periodo -->
+            <div class="flex items-center bg-[#0F1115] p-1 rounded-xl border border-white/[0.07]">
+              <button onclick="setLeaderboardRange('today')" data-range="today" class="lb-range-btn px-3 py-1 rounded-lg text-xs font-medium transition">Oggi</button>
+              <button onclick="setLeaderboardRange('week')" data-range="week" class="lb-range-btn px-3 py-1 rounded-lg text-xs font-medium transition">Settimana</button>
+              <button onclick="setLeaderboardRange('month')" data-range="month" class="lb-range-btn px-3 py-1 rounded-lg text-xs font-medium transition">Mese</button>
+            </div>
+          </div>
+
+          <div id="leaderboard-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER DISCRETO CON VERSIONE -->
+  <footer class="zen-hide max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-[#8B949E]">
+    <span>KronoSTEM · Dark Lab</span>
+    <div class="flex items-center gap-3">
+      <button onclick="openPwaKitModal()" class="hover:text-[#E6EDF3] underline underline-offset-4 decoration-white/20 transition">
+        Kit PWA & Cloud
+      </button>
+      <span id="app-version-label" class="font-mono tabular-nums">v1.2.1</span>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MINI-TIMER RETTANGOLARE FALLBACK FLOTTANTE (DRAGGABLE)
+       ========================================================= -->
+  <div id="floating-mini-timer" class="hidden fixed bottom-5 right-5 z-50 w-[300px] h-[88px] rounded-2xl bg-[#0F1115]/95 backdrop-blur-md border border-white/[0.12] shadow-2xl overflow-hidden select-none flex flex-col justify-between">
+    <div id="mini-drag-handle" class="flex-1 px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-move">
+      <div class="flex flex-col justify-center min-w-0">
+        <div class="flex items-center gap-1.5 mb-0.5">
+          <span id="mini-phase-badge" class="text-[10px] font-semibold uppercase tracking-[0.14em]" style="color: var(--accent);">FOCUS</span>
+          <span id="mini-live-dot" class="hidden on-air-dot" style="width: 6px; height: 6px;"></span>
+        </div>
+        <div id="mini-time-display" class="apple-timer-font text-[34px] leading-none">50<span class="timer-colon">:</span>00</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="toggleTimer()" id="mini-toggle-btn" title="Avvia/Pausa" class="w-9 h-9 rounded-xl text-white flex items-center justify-center transition" style="background-color: var(--accent);">
+          <svg id="mini-icon-play" class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+          <svg id="mini-icon-pause" class="w-3.5 h-3.5 fill-current hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+        </button>
+        <button onclick="addFiveMinutes()" title="Aggiungi 5 minuti" class="px-2.5 h-9 rounded-xl bg-[#181B22] border border-white/[0.1] text-[11px] font-mono font-semibold text-[#E6EDF3] hover:border-white/25 transition">
+          +5m
+        </button>
+        <button onclick="closeFloatingMiniTimer()" title="Chiudi mini-timer" class="w-6 h-9 flex items-center justify-center text-[#8B949E] hover:text-[#E6EDF3] text-xs">✕</button>
+      </div>
+    </div>
+    <!-- Barra di avanzamento orizzontale 5px su traccia nero puro -->
+    <div class="w-full h-[5px] bg-black">
+      <div id="mini-progress-bar" class="h-full transition-all duration-300 ease-linear" style="width: 100%; background-color: var(--accent);"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALE CONFERMA RESET (ZERO alert/confirm NATIVI)
+       ========================================================= -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="lab-card rounded-2xl max-w-sm w-full p-6 space-y-4">
+      <h3 class="text-base font-semibold text-[#F5F5F7]">Azzerare tutti i dati?</h3>
+      <p class="text-xs text-[#8B949E] leading-relaxed">
+        Verranno rimossi definitivamente cronologia sessioni, calendario, task e impostazioni salvati su questo browser. Consigliamo di esportare prima un backup JSON.
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-3.5 py-2 rounded-xl bg-[#0F1115] border border-white/[0.08] text-xs font-medium text-[#E6EDF3] hover:bg-[#1F242E] transition">
+          Annulla
+        </button>
+        <button onclick="confirmResetAllData()" class="px-3.5 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-xs font-semibold text-white transition">
+          Sì, azzera tutto
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALE KIT PWA & CLOUD (GENERA FILE PRONTI PER GITHUB PAGES)
+       ========================================================= -->
+  <div id="pwa-kit-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="lab-card rounded-3xl max-w-md w-full p-6 space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-semibold text-[#F5F5F7]">Kit Pubblicazione PWA & Cloud</h3>
+          <p class="text-xs text-[#8B949E] mt-0.5">File generati automaticamente al 100% gratis per GitHub Pages e Firebase Spark.</p>
+        </div>
+        <button onclick="closePwaKitModal()" class="text-[#8B949E] hover:text-[#F5F5F7] text-sm px-1">✕</button>
+      </div>
+
+      <!-- Download file PWA -->
+      <div class="space-y-2">
+        <div class="text-[11px] uppercase tracking-wider text-[#8B949E] font-semibold">1. File PWA da caricare su GitHub insieme a index.html</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="downloadManifestFile()" class="px-3 py-2.5 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-mono text-[#E6EDF3] text-left flex items-center justify-between transition">
+            <span>manifest.json</span>
+            <span class="text-[#8B949E]">↓</span>
+          </button>
+          <button onclick="downloadServiceWorkerFile()" class="px-3 py-2.5 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-mono text-[#E6EDF3] text-left flex items-center justify-between transition">
+            <span>sw.js</span>
+            <span class="text-[#8B949E]">↓</span>
+          </button>
+          <button onclick="downloadPngIcon(192)" class="px-3 py-2.5 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-mono text-[#E6EDF3] text-left flex items-center justify-between transition">
+            <span>icon-192.png</span>
+            <span class="text-[#8B949E]">↓</span>
+          </button>
+          <button onclick="downloadPngIcon(512)" class="px-3 py-2.5 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-mono text-[#E6EDF3] text-left flex items-center justify-between transition">
+            <span>icon-512.png</span>
+            <span class="text-[#8B949E]">↓</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Regole Firebase Firestore -->
+      <div class="space-y-2">
+        <div class="text-[11px] uppercase tracking-wider text-[#8B949E] font-semibold">2. Regole sicurezza Firestore (per classifica live)</div>
+        <button onclick="copyFirestoreRules()" class="w-full py-2.5 px-3.5 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-medium text-[#E6EDF3] flex items-center justify-between transition">
+          <span>Copia regole Firestore pronte</span>
+          <span class="text-[11px] font-mono" style="color: var(--accent);">Copia</span>
+        </button>
+        <p class="text-[11px] text-[#8B949E] leading-relaxed">
+          Stato sincronizzazione attuale: <strong id="pwa-kit-cloud-status" class="text-[#E6EDF3]">Modalità Locale</strong>. Per attivare il cloud incolla le 6 chiavi Firebase in <code class="font-mono text-[#E6EDF3]">FIREBASE_CONFIG</code> e imposta <code class="font-mono text-[#E6EDF3]">enabled: true</code>.
+        </p>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button onclick="closePwaKitModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white transition" style="background-color: var(--accent);">
+          Chiudi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICHE INTERNE -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <!-- =========================================================
+       LOGICA APPLICATIVA KRONOSTEM
+       ========================================================= -->
+  <script>
+    // =========================================================
+    // CONFIGURAZIONE APP & PREDISPOSIZIONE FIREBASE (0 €)
+    // =========================================================
+    const APP_VERSION = "1.2.1";
+    const STORAGE_KEY = "kronostem_darklab_v1";
+
+    // Configurazione Firebase Spark (0 €) attiva per la classifica live
+    const FIREBASE_CONFIG = {
+      enabled: true,
+      apiKey: "AIzaSyBExgnCGw562EaseoLxL0C1S3rNpEBk1Xw",
+      authDomain: "kronostem-22.firebaseapp.com",
+      projectId: "kronostem-22",
+      storageBucket: "kronostem-22.firebasestorage.app",
+      messagingSenderId: "421888100267",
+      appId: "1:421888100267:web:b6e2bcfb572722dbd534ee",
+      measurementId: "G-Y3NC8RFXT3"
+    };
+
+    const PRESETS = {
+      stem:   { label: "STEM",   focus: 50, short: 10, long: 25, cycles: 2 },
+      sprint: { label: "Sprint", focus: 25, short: 5,  long: 15, cycles: 4 },
+      deep:   { label: "Deep",   focus: 90, short: 20, long: 30, cycles: 2 }
+    };
+
+    const PHASE_META = {
+      focus: { label: "Focus",       shortLabel: "FOCUS",       color: "#3B82F6", soft: "rgba(59, 130, 246, 0.14)",  glow: "rgba(59, 130, 246, 0.45)" },
+      short: { label: "Pausa breve", shortLabel: "PAUSA BREVE", color: "#10B981", soft: "rgba(16, 185, 129, 0.14)",  glow: "rgba(16, 185, 129, 0.45)" },
+      long:  { label: "Pausa lunga", shortLabel: "PAUSA LUNGA", color: "#F59E0B", soft: "rgba(245, 158, 11, 0.14)",  glow: "rgba(245, 158, 11, 0.45)" }
+    };
+
+    const DEFAULT_SUBJECTS = [
+      { id: "subj_analisi", name: "Analisi",     color: "#3B82F6" },
+      { id: "subj_fisica",  name: "Fisica",      color: "#10B981" },
+      { id: "subj_info",    name: "Informatica", color: "#8B5CF6" },
+      { id: "subj_chimica", name: "Chimica",     color: "#F59E0B" },
+      { id: "subj_altro",   name: "Altro",       color: "#64748B" }
+    ];
+
+    const RING_RADIUS = 132;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS; // ~829.38
+
+    // =========================================================
+    // STATO PERSISTENTE & RUNTIME
+    // =========================================================
+    function createDefaultState() {
+      return {
+        preset: "stem",
+        custom: { focus: 50, short: 10, long: 25, cycles: 2 },
+        settings: {
+          autoStartBreak: false,
+          autoStartFocus: false,
+          soundEnabled: true
+        },
+        subjects: JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
+        tasks: [],
+        activeTaskId: null,
+        sessions: [], // { id, date: 'YYYY-MM-DD', timestamp, durationMin, subjectId, taskTitle }
+        profile: {
+          id: "usr_" + Math.random().toString(36).slice(2, 10),
+          nickname: "Studente"
+        },
+        classroom: null, // { code, name }
+        showDemoPeers: true
+      };
+    }
+
+    let state = loadState();
+
+    // Variabili runtime del timer
+    let phase = "focus"; // 'focus' | 'short' | 'long'
+    let completedCyclesInBlock = 0;
+    let totalSeconds = getPhaseDurationMinutes("focus") * 60;
+    let remainingSeconds = totalSeconds;
+    let isRunning = false;
+    let timerInterval = null;
+    let targetEndTime = null;
+    let extraFlowSeconds = 0;
+
+    // Stato UI secondario
+    let currentTab = "timer";
+    let calendarViewDate = new Date();
+    let selectedDateKey = getLocalDateKey(new Date());
+    let leaderboardRange = "today";
+    let pipWindow = null;
+    let audioCtx = null;
+
+    // Stato Cloud Firebase & PWA
+    let cloudApi = null;
+    let cloudDb = null;
+    let cloudUid = null;
+    let cloudUnsubscribe = null;
+    let cloudMembers = [];
+    let cloudHeartbeatTimer = null;
+    let cloudReady = false;
+    let deferredInstallPrompt = null;
+    let pwaInitialized = false;
+
+    // =========================================================
+    // PERSISTENZA & UTILITÀ DATA/FORMATTAZIONE
+    // =========================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          custom: { ...def.custom, ...(parsed.custom || {}) },
+          settings: { ...def.settings, ...(parsed.settings || {}) },
+          profile: { ...def.profile, ...(parsed.profile || {}) },
+          subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : def.subjects,
+          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+          sessions: Array.isArray(parsed.sessions) ? parsed.sessions : []
+        };
+      } catch (err) {
+        console.warn("Errore lettura localStorage, uso stato predefinito:", err);
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn("Impossibile salvare in localStorage:", err);
+      }
+    }
+
+    function getLocalDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalDateKey(key) {
+      const [y, m, d] = key.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function formatMMSSHtml(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}<span class="timer-colon">:</span>${String(r).padStart(2, "0")}`;
+    }
+
+    function formatMinutesReadable(mins) {
+      const total = Math.max(0, Math.round(mins));
+      if (total < 60) return `${total}m`;
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      return m > 0 ? `${h}h ${m}m` : `${h}h`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(message) {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const el = document.createElement("div");
+      el.className = "px-4 py-2 rounded-xl bg-[#1F242E] border border-white/[0.12] text-xs font-medium text-[#F5F5F7] shadow-xl transition-opacity duration-300";
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    // =========================================================
+    // PRESET & CONFIGURAZIONE CICLI
+    // =========================================================
+    function getActiveConfig() {
+      if (state.preset === "custom") return state.custom;
+      return PRESETS[state.preset] || PRESETS.stem;
+    }
+
+    function getPhaseDurationMinutes(targetPhase) {
+      const cfg = getActiveConfig();
+      if (targetPhase === "focus") return cfg.focus;
+      if (targetPhase === "short") return cfg.short;
+      return cfg.long;
+    }
+
+    function selectPreset(presetKey) {
+      state.preset = presetKey;
+      saveState();
+
+      // Mostra o nasconde il pannello custom
+      const customPanel = document.getElementById("custom-panel");
+      if (customPanel) {
+        customPanel.classList.toggle("hidden", presetKey !== "custom");
+      }
+
+      stopTimerInterval();
+      isRunning = false;
+      phase = "focus";
+      completedCyclesInBlock = 0;
+      extraFlowSeconds = 0;
+      totalSeconds = getPhaseDurationMinutes("focus") * 60;
+      remainingSeconds = totalSeconds;
+
+      applyPhaseTheme();
+      renderPresetButtons();
+      updateTimerUI();
+      showToast(`Preset attivo: ${presetKey === "custom" ? "Custom" : PRESETS[presetKey].label}`);
+    }
+
+    function applyCustomPreset(showFeedback = false) {
+      const f = Math.max(1, Math.min(180, parseInt(document.getElementById("custom-focus").value, 10) || 50));
+      const s = Math.max(1, Math.min(60, parseInt(document.getElementById("custom-short").value, 10) || 10));
+      const l = Math.max(1, Math.min(90, parseInt(document.getElementById("custom-long").value, 10) || 25));
+      const c = Math.max(1, Math.min(8, parseInt(document.getElementById("custom-cycles").value, 10) || 2));
+
+      state.custom = { focus: f, short: s, long: l, cycles: c };
+      saveState();
+
+      if (state.preset === "custom" && !isRunning) {
+        totalSeconds = getPhaseDurationMinutes(phase) * 60;
+        remainingSeconds = totalSeconds;
+        extraFlowSeconds = 0;
+        updateTimerUI();
+      }
+      if (showFeedback) showToast("Durate personalizzate salvate");
+    }
+
+    function renderPresetButtons() {
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        const active = btn.dataset.preset === state.preset;
+        if (active) {
+          btn.style.backgroundColor = "var(--accent-soft)";
+          btn.style.borderColor = "var(--accent)";
+          btn.style.color = "#F5F5F7";
+        } else {
+          btn.style.backgroundColor = "#181B22";
+          btn.style.borderColor = "rgba(255,255,255,0.08)";
+          btn.style.color = "#8B949E";
+        }
+      });
+    }
+
+    // =========================================================
+    // MOTORE TIMER & FASI
+    // =========================================================
+    function applyPhaseTheme() {
+      const meta = PHASE_META[phase];
+      const root = document.documentElement;
+      root.style.setProperty("--accent", meta.color);
+      root.style.setProperty("--accent-soft", meta.soft);
+      root.style.setProperty("--accent-glow", meta.glow);
+
+      const badge = document.getElementById("phase-badge");
+      if (badge) {
+        badge.textContent = meta.label;
+        badge.style.background = meta.soft;
+        badge.style.color = meta.color;
+      }
+
+      document.querySelectorAll(".phase-btn").forEach((btn) => {
+        const isCurrent = btn.dataset.phase === phase;
+        if (isCurrent) {
+          btn.style.backgroundColor = meta.soft;
+          btn.style.color = meta.color;
+        } else {
+          btn.style.backgroundColor = "transparent";
+          btn.style.color = "#8B949E";
+        }
+      });
+
+      renderPresetButtons();
+      renderNavTabs();
+    }
+
+    function switchPhase(newPhase, autoStart = false) {
+      stopTimerInterval();
+      isRunning = false;
+      phase = newPhase;
+      extraFlowSeconds = 0;
+      totalSeconds = getPhaseDurationMinutes(phase) * 60;
+      remainingSeconds = totalSeconds;
+
+      applyPhaseTheme();
+      updateTimerUI();
+      if (currentTab === "class") renderLeaderboard();
+      syncCloudMember();
+
+      if (autoStart) {
+        startTimer();
+      }
+    }
+
+    function toggleTimer() {
+      if (isRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function startTimer() {
+      if (isRunning) return;
+      if (remainingSeconds <= 0) {
+        totalSeconds = getPhaseDurationMinutes(phase) * 60;
+        remainingSeconds = totalSeconds;
+      }
+
+      // Sblocca Web Audio API al primo click dell'utente
+      ensureAudioContext();
+
+      isRunning = true;
+      targetEndTime = Date.now() + remainingSeconds * 1000;
+      timerInterval = setInterval(tickTimer, 250);
+      updateTimerUI();
+      updateLiveNavIndicator();
+      if (currentTab === "class") renderLeaderboard();
+      syncCloudMember();
+    }
+
+    function pauseTimer() {
+      if (!isRunning) return;
+      remainingSeconds = Math.max(0, (targetEndTime - Date.now()) / 1000);
+      stopTimerInterval();
+      isRunning = false;
+      updateTimerUI();
+      updateLiveNavIndicator();
+      if (currentTab === "class") renderLeaderboard();
+      syncCloudMember();
+    }
+
+    function stopTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function resetTimer() {
+      stopTimerInterval();
+      isRunning = false;
+      extraFlowSeconds = 0;
+      totalSeconds = getPhaseDurationMinutes(phase) * 60;
+      remainingSeconds = totalSeconds;
+      updateTimerUI();
+      updateLiveNavIndicator();
+      if (currentTab === "class") renderLeaderboard();
+      syncCloudMember();
+    }
+
+    function addFiveMinutes() {
+      const addSec = 5 * 60;
+      remainingSeconds += addSec;
+      totalSeconds += addSec;
+      extraFlowSeconds += addSec;
+      if (isRunning && targetEndTime) {
+        targetEndTime += addSec * 1000;
+      }
+      updateTimerUI();
+      showToast("+5 minuti aggiunti (Modalità Flow)");
+    }
+
+    function skipPhase() {
+      const cfg = getActiveConfig();
+      if (phase === "focus") {
+        const nextIsLong = (completedCyclesInBlock + 1) >= cfg.cycles;
+        switchPhase(nextIsLong ? "long" : "short", false);
+      } else {
+        if (phase === "long") completedCyclesInBlock = 0;
+        switchPhase("focus", false);
+      }
+    }
+
+    function tickTimer() {
+      if (!isRunning) return;
+      remainingSeconds = Math.max(0, (targetEndTime - Date.now()) / 1000);
+      updateTimerUI();
+
+      if (remainingSeconds <= 0) {
+        handlePhaseComplete();
+      }
+    }
+
+    function handlePhaseComplete() {
+      stopTimerInterval();
+      isRunning = false;
+
+      if (state.settings.soundEnabled) {
+        playDoubleBeep();
+      }
+
+      const cfg = getActiveConfig();
+
+      if (phase === "focus") {
+        // Registra il ciclo completato nelle statistiche
+        const durationMin = Math.max(1, Math.round(totalSeconds / 60));
+        recordCompletedFocusSession(durationMin);
+
+        completedCyclesInBlock += 1;
+        const goLong = completedCyclesInBlock >= cfg.cycles;
+        const nextPhase = goLong ? "long" : "short";
+
+        sendDesktopNotification(
+          "Ciclo Focus completato!",
+          goLong
+            ? `Ottimo lavoro (${durationMin}m). È ora della pausa lunga.`
+            : `Ottimo lavoro (${durationMin}m). Concediti una pausa breve.`
+        );
+        showToast(`Ciclo completato (+${durationMin}m salvati)`);
+
+        switchPhase(nextPhase, state.settings.autoStartBreak);
+      } else {
+        if (phase === "long") {
+          completedCyclesInBlock = 0;
+        }
+        sendDesktopNotification("Pausa terminata", "Pronto a ripartire con un nuovo ciclo Focus!");
+        showToast("Pausa terminata — pronto per Focus");
+
+        switchPhase("focus", state.settings.autoStartFocus);
+      }
+
+      updateLiveNavIndicator();
+      updateQuickStats();
+      if (currentTab === "stats") renderStatsView();
+      if (currentTab === "class") renderLeaderboard();
+      syncCloudMember();
+    }
+
+    function recordCompletedFocusSession(durationMin) {
+      const activeTask = state.tasks.find((t) => t.id === state.activeTaskId);
+      const subjectId = activeTask ? activeTask.subjectId : state.subjects[0].id;
+      const taskTitle = activeTask ? activeTask.title : "Studio libero";
+
+      if (activeTask) {
+        activeTask.completedCycles = (activeTask.completedCycles || 0) + 1;
+      }
+
+      state.sessions.push({
+        id: "ses_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        date: getLocalDateKey(new Date()),
+        timestamp: Date.now(),
+        durationMin,
+        subjectId,
+        taskTitle
+      });
+
+      saveState();
+      renderTasks();
+    }
+
+    // =========================================================
+    // AGGIORNAMENTO UI TIMER + ANELLO 3-LAYER + MINI-TIMER
+    // =========================================================
+    function updateTimerUI() {
+      const formattedText = formatMMSS(remainingSeconds);
+      const formattedHtml = formatMMSSHtml(remainingSeconds);
+
+      const displayEl = document.getElementById("time-display");
+      if (displayEl) displayEl.innerHTML = formattedHtml;
+
+      document.title = `${formattedText} — ${PHASE_META[phase].label} | KronoSTEM`;
+
+      // Frazione trascorsa (0 -> 1) e residua (1 -> 0)
+      const elapsedFraction = totalSeconds > 0
+        ? Math.max(0, Math.min(1, (totalSeconds - remainingSeconds) / totalSeconds))
+        : 0;
+      const remainingRatio = 1 - elapsedFraction;
+
+      // Layer 2: arco nero puro (#000000) che cresce in senso orario da ore 12
+      const sweptOffset = RING_CIRCUMFERENCE * (1 - elapsedFraction);
+      const sweptRing = document.getElementById("progress-swept");
+      if (sweptRing) {
+        sweptRing.setAttribute("stroke-dasharray", RING_CIRCUMFERENCE.toFixed(2));
+        sweptRing.setAttribute("stroke-dashoffset", sweptOffset.toFixed(2));
+      }
+
+      // Pulsazione morbida sull'arco rimanente quando il timer è attivo
+      const baseRing = document.getElementById("progress-base");
+      if (baseRing) {
+        baseRing.classList.toggle("ring-running", isRunning);
+      }
+
+      // Layer 3: pallino luminoso posizionato esattamente sul fronte dell'arco nero
+      const angleRad = (elapsedFraction * 2 * Math.PI) - (Math.PI / 2);
+      const headX = 160 + RING_RADIUS * Math.cos(angleRad);
+      const headY = 160 + RING_RADIUS * Math.sin(angleRad);
+      const headGroup = document.getElementById("progress-head");
+      if (headGroup) {
+        headGroup.setAttribute("transform", `translate(${headX.toFixed(2)}, ${headY.toFixed(2)})`);
+      }
+
+      // Pulsante Start/Pausa
+      document.getElementById("icon-play").classList.toggle("hidden", isRunning);
+      document.getElementById("icon-pause").classList.toggle("hidden", !isRunning);
+      document.getElementById("start-label").textContent = isRunning
+        ? "Pausa"
+        : (remainingSeconds < totalSeconds ? "Riprendi" : "Inizia");
+
+      // Label task attiva
+      const activeTask = state.tasks.find((t) => t.id === state.activeTaskId);
+      const taskLabel = document.getElementById("active-task-label");
+      if (taskLabel) {
+        if (activeTask) {
+          const subj = state.subjects.find((s) => s.id === activeTask.subjectId);
+          taskLabel.textContent = subj ? `${subj.name} · ${activeTask.title}` : activeTask.title;
+        } else {
+          taskLabel.textContent = "Nessuna task selezionata";
+        }
+      }
+
+      renderCycleDots();
+      updateMiniTimerUI(remainingRatio);
+    }
+
+    function renderCycleDots() {
+      const cfg = getActiveConfig();
+      const target = Math.max(1, cfg.cycles);
+      const container = document.getElementById("cycle-dots");
+      const text = document.getElementById("cycle-counter-text");
+      if (!container || !text) return;
+
+      let html = "";
+      for (let i = 0; i < target; i++) {
+        const filled = i < completedCyclesInBlock;
+        html += `<span class="w-2.5 h-2.5 rounded-full transition-all duration-300" style="${
+          filled
+            ? "background-color: var(--accent); box-shadow: 0 0 8px var(--accent-glow);"
+            : "border: 1.5px solid rgba(255,255,255,0.22); background: transparent;"
+        }"></span>`;
+      }
+      container.innerHTML = html;
+      text.textContent = `${Math.min(completedCyclesInBlock, target)}/${target} cicli`;
+    }
+
+    function updateLiveNavIndicator() {
+      const ind = document.getElementById("nav-live-indicator");
+      if (ind) {
+        ind.classList.toggle("hidden", !(isRunning && phase === "focus"));
+      }
+    }
+
+    // =========================================================
+    // MINI-TIMER RETTANGOLARE (DOCUMENT PiP + FALLBACK FLOTTANTE)
+    // =========================================================
+    async function openMiniTimer() {
+      const ratio = totalSeconds > 0 ? Math.max(0, Math.min(1, remainingSeconds / totalSeconds)) : 1;
+      const meta = PHASE_META[phase];
+
+      // Tentativo 1: Document Picture-in-Picture API nativa (0 € su Chrome/Edge)
+      if ("documentPictureInPicture" in window) {
+        try {
+          if (pipWindow && !pipWindow.closed) {
+            pipWindow.focus();
+            return;
+          }
+
+          pipWindow = await window.documentPictureInPicture.requestWindow({
+            width: 300,
+            height: 88
+          });
+
+          const doc = pipWindow.document;
+          doc.title = "KronoSTEM Mini";
+
+          const style = doc.createElement("style");
+          style.textContent = `
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body {
+              background: #0F1115;
+              color: #E6EDF3;
+              font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+              height: 100vh;
+              display: flex;
+              flex-direction: column;
+              justify-content: space-between;
+              overflow: hidden;
+              user-select: none;
+            }
+            .row {
+              flex: 1;
+              padding: 8px 14px;
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 10px;
+            }
+            .badge-wrap {
+              display: flex;
+              align-items: center;
+              gap: 6px;
+              margin-bottom: 2px;
+            }
+            #pip-phase {
+              font-size: 10px;
+              font-weight: 600;
+              letter-spacing: 0.14em;
+              color: ${meta.color};
+            }
+            #pip-dot {
+              width: 6px;
+              height: 6px;
+              border-radius: 50%;
+              background: ${meta.color};
+              display: ${isRunning ? "inline-block" : "none"};
+            }
+            #pip-time {
+              font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+              font-size: 34px;
+              font-weight: 500;
+              letter-spacing: -0.04em;
+              line-height: 1;
+              color: #F5F5F7;
+              font-variant-numeric: tabular-nums;
+              font-feature-settings: "tnum" 1, "ss01" 1;
+            }
+            .timer-colon {
+              position: relative;
+              top: -0.06em;
+              opacity: 0.72;
+              margin: 0 0.01em;
+            }
+            .actions {
+              display: flex;
+              align-items: center;
+              gap: 6px;
+            }
+            button {
+              height: 36px;
+              border-radius: 10px;
+              border: none;
+              cursor: pointer;
+              font-weight: 600;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+            }
+            #pip-toggle {
+              width: 38px;
+              background: ${meta.color};
+              color: #fff;
+              font-size: 13px;
+            }
+            #pip-plus {
+              padding: 0 10px;
+              background: #181B22;
+              color: #E6EDF3;
+              border: 1px solid rgba(255,255,255,0.12);
+              font-family: ui-monospace, monospace;
+              font-size: 11px;
+            }
+            .bar-track {
+              width: 100%;
+              height: 5px;
+              background: #000000;
+            }
+            #pip-bar {
+              height: 100%;
+              width: ${(ratio * 100).toFixed(1)}%;
+              background: ${meta.color};
+              transition: width 0.3s linear;
+            }
+          `;
+          doc.head.appendChild(style);
+
+          doc.body.innerHTML = `
+            <div class="row">
+              <div>
+                <div class="badge-wrap">
+                  <span id="pip-phase">${meta.shortLabel}</span>
+                  <span id="pip-dot"></span>
+                </div>
+                <div id="pip-time">${formatMMSSHtml(remainingSeconds)}</div>
+              </div>
+              <div class="actions">
+                <button id="pip-toggle" title="Avvia/Pausa">${isRunning ? "❚❚" : "▶"}</button>
+                <button id="pip-plus" title="Aggiungi 5 minuti">+5m</button>
+              </div>
+            </div>
+            <div class="bar-track">
+              <div id="pip-bar"></div>
+            </div>
+          `;
+
+          doc.getElementById("pip-toggle").addEventListener("click", () => toggleTimer());
+          doc.getElementById("pip-plus").addEventListener("click", () => addFiveMinutes());
+
+          pipWindow.addEventListener("pagehide", () => {
+            pipWindow = null;
+          });
+          return;
+        } catch (err) {
+          console.info("Document PiP non disponibile in questo contesto, uso fallback flottante:", err);
+        }
+      }
+
+      // Tentativo 2: Widget flottante rettangolare trascinabile dentro la pagina
+      const floating = document.getElementById("floating-mini-timer");
+      if (floating) {
+        floating.classList.remove("hidden");
+        updateMiniTimerUI(ratio);
+        showToast("Mini-Timer aperto (trascinabile)");
+      }
+    }
+
+    function closeFloatingMiniTimer() {
+      const floating = document.getElementById("floating-mini-timer");
+      if (floating) floating.classList.add("hidden");
+    }
+
+    function updateMiniTimerUI(ratio) {
+      const meta = PHASE_META[phase];
+      const formattedHtml = formatMMSSHtml(remainingSeconds);
+      const pct = `${(ratio * 100).toFixed(1)}%`;
+
+      // 1. Aggiorna PiP nativo se aperto
+      if (pipWindow && !pipWindow.closed) {
+        try {
+          const d = pipWindow.document;
+          const t = d.getElementById("pip-time");
+          const p = d.getElementById("pip-phase");
+          const dot = d.getElementById("pip-dot");
+          const b = d.getElementById("pip-toggle");
+          const bar = d.getElementById("pip-bar");
+          if (t) t.innerHTML = formattedHtml;
+          if (p) { p.textContent = meta.shortLabel; p.style.color = meta.color; }
+          if (dot) { dot.style.display = isRunning ? "inline-block" : "none"; dot.style.background = meta.color; }
+          if (b) { b.textContent = isRunning ? "❚❚" : "▶"; b.style.background = meta.color; }
+          if (bar) { bar.style.width = pct; bar.style.background = meta.color; }
+        } catch (e) {}
+      }
+
+      // 2. Aggiorna widget fallback flottante
+      const mTime = document.getElementById("mini-time-display");
+      const mPhase = document.getElementById("mini-phase-badge");
+      const mDot = document.getElementById("mini-live-dot");
+      const mBar = document.getElementById("mini-progress-bar");
+      const mPlay = document.getElementById("mini-icon-play");
+      const mPause = document.getElementById("mini-icon-pause");
+
+      if (mTime) mTime.innerHTML = formattedHtml;
+      if (mPhase) { mPhase.textContent = meta.shortLabel; mPhase.style.color = meta.color; }
+      if (mDot) mDot.classList.toggle("hidden", !isRunning);
+      if (mBar) { mBar.style.width = pct; mBar.style.backgroundColor = meta.color; }
+      if (mPlay) mPlay.classList.toggle("hidden", isRunning);
+      if (mPause) mPause.classList.toggle("hidden", !isRunning);
+    }
+
+    function initDraggableMiniTimer() {
+      const box = document.getElementById("floating-mini-timer");
+      const handle = document.getElementById("mini-drag-handle");
+      if (!box || !handle) return;
+
+      let dragging = false;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      handle.addEventListener("mousedown", (e) => {
+        if (e.target.closest("button")) return;
+        dragging = true;
+        const rect = box.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        box.style.right = "auto";
+        box.style.bottom = "auto";
+        box.style.left = rect.left + "px";
+        box.style.top = rect.top + "px";
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        const x = Math.max(8, Math.min(window.innerWidth - box.offsetWidth - 8, e.clientX - offsetX));
+        const y = Math.max(8, Math.min(window.innerHeight - box.offsetHeight - 8, e.clientY - offsetY));
+        box.style.left = x + "px";
+        box.style.top = y + "px";
+      });
+
+      window.addEventListener("mouseup", () => {
+        dragging = false;
+      });
+    }
+
+    // =========================================================
+    // SUONO DOPPIO BEEP (WEB AUDIO API) & NOTIFICHE DESKTOP
+    // =========================================================
+    function ensureAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    function playDoubleBeep() {
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const playTone = (startTime, freq) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.18, startTime + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.16);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + 0.18);
+        };
+
+        // Doppio beep pulito e discreto
+        playTone(now, 880);
+        playTone(now + 0.22, 1046.5);
+      } catch (err) {
+        console.warn("Audio non disponibile:", err);
+      }
+    }
+
+    function updateNotificationButton() {
+      const btn = document.getElementById("notif-btn");
+      const status = document.getElementById("notif-status-text");
+      if (!btn || !status) return;
+
+      if (!("Notification" in window)) {
+        btn.textContent = "Non supp.";
+        btn.disabled = true;
+        status.textContent = "Browser senza notifiche desktop";
+        return;
+      }
+
+      if (Notification.permission === "granted") {
+        btn.textContent = "Attive ✓";
+        btn.style.borderColor = "var(--accent)";
+        btn.style.color = "var(--accent)";
+        status.textContent = "Notifiche desktop abilitate";
+      } else if (Notification.permission === "denied") {
+        btn.textContent = "Bloccate";
+        status.textContent = "Riabilitale dalle impostazioni del browser";
+      } else {
+        btn.textContent = "Attiva";
+        status.textContent = "Avviso quando lavori su altre finestre";
+      }
+    }
+
+    async function requestNotificationPermission() {
+      if (!("Notification" in window)) {
+        showToast("Notifiche non supportate in questo browser");
+        return;
+      }
+      try {
+        const res = await Notification.requestPermission();
+        updateNotificationButton();
+        if (res === "granted") {
+          showToast("Notifiche desktop attivate");
+        } else {
+          showToast("Permesso notifiche non concesso");
+        }
+      } catch (e) {
+        showToast("Impossibile richiedere notifiche in questa finestra");
+      }
+    }
+
+    function sendDesktopNotification(title, body) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, { body });
+        } catch (e) {}
+      }
+    }
+
+    function updateSettings() {
+      state.settings.autoStartBreak = document.getElementById("toggle-auto-break").checked;
+      state.settings.autoStartFocus = document.getElementById("toggle-auto-focus").checked;
+      state.settings.soundEnabled = document.getElementById("toggle-sound").checked;
+      saveState();
+    }
+
+    // =========================================================
+    // GESTIONE TASK & MATERIE
+    // =========================================================
+    function renderSubjectsDropdown() {
+      const select = document.getElementById("task-subject-select");
+      if (!select) return;
+      const prev = select.value;
+      select.innerHTML = state.subjects
+        .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`)
+        .join("");
+      if (prev && state.subjects.some((s) => s.id === prev)) {
+        select.value = prev;
+      }
+    }
+
+    function addSubject() {
+      const input = document.getElementById("new-subject-name");
+      const colorInput = document.getElementById("new-subject-color");
+      const name = (input.value || "").trim();
+      if (!name) return;
+
+      const newSubj = {
+        id: "subj_" + Date.now(),
+        name,
+        color: colorInput.value || "#3B82F6"
+      };
+      state.subjects.push(newSubj);
+      saveState();
+      renderSubjectsDropdown();
+      document.getElementById("task-subject-select").value = newSubj.id;
+      input.value = "";
+      showToast(`Materia "${name}" aggiunta`);
+    }
+
+    function addTask(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById("task-title-input");
+      const subjectSelect = document.getElementById("task-subject-select");
+      const estInput = document.getElementById("task-est-input");
+
+      const title = (titleInput.value || "").trim();
+      if (!title) return;
+
+      const task = {
+        id: "tsk_" + Date.now(),
+        title,
+        subjectId: subjectSelect.value || state.subjects[0].id,
+        estimatedCycles: Math.max(1, parseInt(estInput.value, 10) || 1),
+        completedCycles: 0,
+        done: false
+      };
+
+      state.tasks.unshift(task);
+      if (!state.activeTaskId) state.activeTaskId = task.id;
+      saveState();
+
+      titleInput.value = "";
+      renderTasks();
+      updateTimerUI();
+    }
+
+    function selectTask(taskId) {
+      state.activeTaskId = state.activeTaskId === taskId ? null : taskId;
+      saveState();
+      renderTasks();
+      updateTimerUI();
+    }
+
+    function toggleTaskDone(taskId, e) {
+      if (e) e.stopPropagation();
+      const task = state.tasks.find((t) => t.id === taskId);
+      if (!task) return;
+      task.done = !task.done;
+      if (task.done && state.activeTaskId === taskId) {
+        const nextOpen = state.tasks.find((t) => !t.done && t.id !== taskId);
+        state.activeTaskId = nextOpen ? nextOpen.id : null;
+      }
+      saveState();
+      renderTasks();
+      updateTimerUI();
+    }
+
+    function deleteTask(taskId, e) {
+      if (e) e.stopPropagation();
+      state.tasks = state.tasks.filter((t) => t.id !== taskId);
+      if (state.activeTaskId === taskId) state.activeTaskId = null;
+      saveState();
+      renderTasks();
+      updateTimerUI();
+    }
+
+    function clearCompletedTasks() {
+      const before = state.tasks.length;
+      state.tasks = state.tasks.filter((t) => !t.done);
+      if (state.tasks.length !== before) {
+        saveState();
+        renderTasks();
+        showToast("Task completate rimosse");
+      }
+    }
+
+    function renderTasks() {
+      const container = document.getElementById("task-list");
+      if (!container) return;
+
+      if (state.tasks.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-2xl border border-dashed border-white/[0.08] text-xs text-[#8B949E]">
+            Nessuna task in lista. Aggiungi un argomento o un esercizio per tracciare i cicli per materia.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.tasks.map((task) => {
+        const subj = state.subjects.find((s) => s.id === task.subjectId) || { name: "Altro", color: "#64748B" };
+        const isActive = state.activeTaskId === task.id;
+        return `
+          <div onclick="selectTask('${task.id}')" class="group flex items-center justify-between gap-2.5 p-3 rounded-xl border cursor-pointer transition ${
+            isActive ? "bg-[#1F242E]" : "bg-[#0F1115]/70 hover:bg-[#1F242E]/60"
+          }" style="border-color: ${isActive ? "var(--accent)" : "rgba(255,255,255,0.06)"};">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button onclick="toggleTaskDone('${task.id}', event)" title="Segna completata" class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition" style="${
+                task.done
+                  ? "background-color: var(--accent); border-color: var(--accent);"
+                  : "border-color: rgba(255,255,255,0.25);"
+              }">
+                ${task.done ? '<svg class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ""}
+              </button>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-medium truncate ${task.done ? "line-through text-[#8B949E]" : "text-[#E6EDF3]"}">
+                  ${escapeHtml(task.title)}
+                </div>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span class="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[#E6EDF3]">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${escapeHtml(subj.color)};"></span>
+                    ${escapeHtml(subj.name)}
+                  </span>
+                  ${isActive ? '<span class="text-[10px] font-semibold" style="color: var(--accent);">Attiva</span>' : ""}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-mono text-[#8B949E]">${task.completedCycles || 0}/${task.estimatedCycles}</span>
+              <button onclick="deleteTask('${task.id}', event)" title="Elimina task" class="opacity-60 hover:opacity-100 text-[#8B949E] hover:text-red-400 text-xs px-1 transition">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================
+    // STATISTICHE, STREAK & CALENDARIO MENSILE
+    // =========================================================
+    function calculateStreak() {
+      const uniqueDates = new Set(state.sessions.map((s) => s.date));
+      if (uniqueDates.size === 0) return 0;
+
+      const today = new Date();
+      let cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const todayKey = getLocalDateKey(cursor);
+
+      // Se oggi non hai ancora studiato, verifica se hai studiato ieri per mantenere lo streak attivo
+      if (!uniqueDates.has(todayKey)) {
+        cursor.setDate(cursor.getDate() - 1);
+        if (!uniqueDates.has(getLocalDateKey(cursor))) return 0;
+      }
+
+      let streak = 0;
+      while (uniqueDates.has(getLocalDateKey(cursor))) {
+        streak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function updateQuickStats() {
+      const todayKey = getLocalDateKey(new Date());
+      const todaySessions = state.sessions.filter((s) => s.date === todayKey);
+      const todayMins = todaySessions.reduce((acc, s) => acc + s.durationMin, 0);
+      const streak = calculateStreak();
+
+      const minsEl = document.getElementById("quick-today-mins");
+      const cyclesEl = document.getElementById("quick-today-cycles");
+      const streakEl = document.getElementById("quick-streak");
+
+      if (minsEl) minsEl.textContent = formatMinutesReadable(todayMins);
+      if (cyclesEl) cyclesEl.textContent = String(todaySessions.length);
+      if (streakEl) streakEl.textContent = `${streak}g`;
+    }
+
+    function renderStatsView() {
+      const todayKey = getLocalDateKey(new Date());
+      const todaySessions = state.sessions.filter((s) => s.date === todayKey);
+      const todayMins = todaySessions.reduce((a, s) => a + s.durationMin, 0);
+
+      const year = calendarViewDate.getFullYear();
+      const month = calendarViewDate.getMonth();
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, "0")}-`;
+      const monthSessions = state.sessions.filter((s) => s.date.startsWith(monthPrefix));
+      const monthMins = monthSessions.reduce((a, s) => a + s.durationMin, 0);
+      const monthActiveDays = new Set(monthSessions.map((s) => s.date)).size;
+
+      const allMins = state.sessions.reduce((a, s) => a + s.durationMin, 0);
+      const streak = calculateStreak();
+
+      document.getElementById("stat-today-time").textContent = formatMinutesReadable(todayMins);
+      document.getElementById("stat-today-cycles").textContent = `${todaySessions.length} cicli completati`;
+      document.getElementById("stat-streak").textContent = `${streak}g`;
+      document.getElementById("stat-month-time").textContent = formatMinutesReadable(monthMins);
+      document.getElementById("stat-month-days").textContent = `${monthActiveDays} giorni attivi`;
+      document.getElementById("stat-all-time").textContent = formatMinutesReadable(allMins);
+      document.getElementById("stat-all-cycles").textContent = `${state.sessions.length} cicli totali`;
+
+      renderCalendar();
+      renderDayDetail(selectedDateKey);
+    }
+
+    function changeCalendarMonth(delta) {
+      calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + delta, 1);
+      renderStatsView();
+    }
+
+    function goToCalendarToday() {
+      const now = new Date();
+      calendarViewDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      selectedDateKey = getLocalDateKey(now);
+      renderStatsView();
+    }
+
+    function selectCalendarDay(dateKey) {
+      selectedDateKey = dateKey;
+      renderCalendar();
+      renderDayDetail(dateKey);
+    }
+
+    function renderCalendar() {
+      const year = calendarViewDate.getFullYear();
+      const month = calendarViewDate.getMonth();
+      const todayKey = getLocalDateKey(new Date());
+
+      const monthName = new Intl.DateTimeFormat("it-IT", { month: "long", year: "numeric" }).format(calendarViewDate);
+      document.getElementById("calendar-month-title").textContent = monthName;
+
+      // Raggruppa cicli per giorno nel mese corrente
+      const countByDate = {};
+      state.sessions.forEach((s) => {
+        countByDate[s.date] = (countByDate[s.date] || 0) + 1;
+      });
+
+      const firstDay = new Date(year, month, 1);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      // Offset lun-dom (0 = Lun, 6 = Dom)
+      const startOffset = (firstDay.getDay() + 6) % 7;
+
+      const grid = document.getElementById("calendar-grid");
+      let html = "";
+
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="h-12 sm:h-14 rounded-xl bg-transparent"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const count = countByDate[key] || 0;
+        const isSelected = key === selectedDateKey;
+        const isToday = key === todayKey;
+
+        html += `
+          <button onclick="selectCalendarDay('${key}')" class="h-12 sm:h-14 rounded-xl border flex flex-col items-center justify-center gap-1.5 transition ${
+            isSelected ? "bg-[#1F242E]" : "bg-[#0F1115]/75 hover:bg-[#1F242E]/70"
+          }" style="border-color: ${
+            isSelected ? "var(--accent)" : (isToday ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.05)")
+          };">
+            <span class="text-xs font-mono ${isToday ? "font-bold text-[#F5F5F7]" : "text-[#E6EDF3]/85"}">${d}</span>
+            <span class="w-2.5 h-2.5 rounded-full" style="${
+              count > 0
+                ? "background-color: var(--accent); box-shadow: 0 0 8px var(--accent-glow);"
+                : "border: 1.5px solid rgba(255,255,255,0.22); background: transparent;"
+            }"></span>
+          </button>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function renderDayDetail(dateKey) {
+      const dateObj = parseLocalDateKey(dateKey);
+      const formattedDate = new Intl.DateTimeFormat("it-IT", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(dateObj);
+
+      const sessions = state.sessions.filter((s) => s.date === dateKey);
+      const totalMins = sessions.reduce((a, s) => a + s.durationMin, 0);
+
+      document.getElementById("day-detail-title").textContent = formattedDate;
+      document.getElementById("day-detail-total").textContent = formatMinutesReadable(totalMins);
+      document.getElementById("day-detail-cycles").textContent = `${sessions.length} ${sessions.length === 1 ? "ciclo" : "cicli"}`;
+
+      const breakdownEl = document.getElementById("day-subject-breakdown");
+      const logEl = document.getElementById("day-session-log");
+
+      if (sessions.length === 0) {
+        breakdownEl.innerHTML = `<div class="text-xs text-[#8B949E] py-3 px-3.5 rounded-xl bg-[#0F1115]/60 border border-white/[0.05]">Nessuna sessione registrata in questa data.</div>`;
+        logEl.innerHTML = `<div class="text-xs text-[#8B949E] py-3 px-3.5 rounded-xl bg-[#0F1115]/60 border border-white/[0.05]">—</div>`;
+        return;
+      }
+
+      // Aggregazione per materia
+      const bySubj = {};
+      sessions.forEach((s) => {
+        if (!bySubj[s.subjectId]) bySubj[s.subjectId] = { mins: 0, cycles: 0 };
+        bySubj[s.subjectId].mins += s.durationMin;
+        bySubj[s.subjectId].cycles += 1;
+      });
+
+      const entries = Object.entries(bySubj).sort((a, b) => b[1].mins - a[1].mins);
+      breakdownEl.innerHTML = entries.map(([subjId, info]) => {
+        const subj = state.subjects.find((x) => x.id === subjId) || { name: "Altro", color: "#64748B" };
+        const pct = totalMins > 0 ? Math.round((info.mins / totalMins) * 100) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="flex items-center gap-1.5 text-[#E6EDF3] font-medium">
+                <span class="w-2 h-2 rounded-full" style="background-color: ${escapeHtml(subj.color)};"></span>
+                ${escapeHtml(subj.name)}
+              </span>
+              <span class="font-mono text-[#8B949E]">${formatMinutesReadable(info.mins)} · ${info.cycles}c (${pct}%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-black/70 overflow-hidden">
+              <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${escapeHtml(subj.color)};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Log cronologico inverso
+      logEl.innerHTML = [...sessions].reverse().map((s) => {
+        const subj = state.subjects.find((x) => x.id === s.subjectId) || { name: "Altro", color: "#64748B" };
+        const timeStr = new Intl.DateTimeFormat("it-IT", { hour: "2-digit", minute: "2-digit" }).format(new Date(s.timestamp));
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0F1115]/75 border border-white/[0.05] text-xs">
+            <div class="min-w-0">
+              <div class="text-[#E6EDF3] truncate">${escapeHtml(s.taskTitle || "Studio libero")}</div>
+              <div class="text-[11px] text-[#8B949E] flex items-center gap-1.5 mt-0.5">
+                <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${escapeHtml(subj.color)};"></span>
+                <span>${escapeHtml(subj.name)}</span>
+                <span>·</span>
+                <span class="font-mono">${timeStr}</span>
+              </div>
+            </div>
+            <span class="font-mono font-semibold text-[#E6EDF3] shrink-0">+${s.durationMin}m</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyDailySummary() {
+      const sessions = state.sessions.filter((s) => s.date === selectedDateKey);
+      const totalMins = sessions.reduce((a, s) => a + s.durationMin, 0);
+      const text = `KronoSTEM (${selectedDateKey}): ${formatMinutesReadable(totalMins)} di studio in ${sessions.length} cicli!`;
+      copyToClipboard(text, "Riepilogo copiato negli appunti");
+    }
+
+    // =========================================================
+    // CLASSE & CLASSIFICA CON SPIA RADIO "ON AIR"
+    // =========================================================
+    function generateClassCode() {
+      return "KRN-" + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    function saveNickname() {
+      const val = (document.getElementById("nickname-input").value || "").trim();
+      if (!val) return;
+      state.profile.nickname = val;
+      saveState();
+      renderLeaderboard();
+      syncCloudMember();
+      showToast(`Nickname salvato: ${val}`);
+    }
+
+    function createClassroom() {
+      const nameInput = document.getElementById("create-class-name");
+      const name = (nameInput.value || "").trim() || "Classe STEM";
+      state.classroom = {
+        code: generateClassCode(),
+        name
+      };
+      saveState();
+      nameInput.value = "";
+      renderClassroomView();
+      subscribeClassroomCloud();
+      syncCloudMember();
+      showToast(`Classe "${name}" creata!`);
+    }
+
+    function joinClassroom(codeOverride = null) {
+      const input = document.getElementById("join-class-code");
+      let raw = (codeOverride || (input ? input.value : "")).trim();
+      if (!raw) return;
+
+      // Supporta anche incolla dell'intero link d'invito
+      if (raw.includes("classe=")) {
+        try {
+          const url = new URL(raw);
+          raw = url.searchParams.get("classe") || raw;
+        } catch (e) {
+          const match = raw.match(/classe=([A-Za-z0-9-]+)/i);
+          if (match) raw = match[1];
+        }
+      }
+
+      const code = raw.toUpperCase();
+      state.classroom = {
+        code,
+        name: `Classe ${code}`
+      };
+      saveState();
+      if (input) input.value = "";
+      renderClassroomView();
+      subscribeClassroomCloud();
+      syncCloudMember();
+      showToast(`Sei entrato nella classe ${code}`);
+    }
+
+    function leaveClassroom() {
+      const prevCode = state.classroom ? state.classroom.code : null;
+      unsubscribeClassroomCloud();
+      if (prevCode && cloudReady && cloudApi && cloudDb && cloudUid) {
+        try {
+          cloudApi.deleteDoc(cloudApi.doc(cloudDb, "classes", prevCode, "members", cloudUid)).catch(() => {});
+        } catch (e) {}
+      }
+      cloudMembers = [];
+      state.classroom = null;
+      saveState();
+      renderClassroomView();
+      showToast("Hai lasciato la classe");
+    }
+
+    function toggleDemoPeers() {
+      state.showDemoPeers = document.getElementById("toggle-demo-peers").checked;
+      saveState();
+      renderLeaderboard();
+    }
+
+    function copyInviteLink() {
+      if (!state.classroom) return;
+      const base = window.location.origin && window.location.origin !== "null"
+        ? `${window.location.origin}${window.location.pathname}`
+        : "https://tuo-username.github.io/kronostem/";
+      const link = `${base}?classe=${encodeURIComponent(state.classroom.code)}`;
+      copyToClipboard(link, "Link d'invito copiato!");
+    }
+
+    function setLeaderboardRange(range) {
+      leaderboardRange = range;
+      renderLeaderboard();
+    }
+
+    function getUserMinutesForRange(range) {
+      const now = new Date();
+      const todayKey = getLocalDateKey(now);
+
+      if (range === "today") {
+        const list = state.sessions.filter((s) => s.date === todayKey);
+        return { mins: list.reduce((a, s) => a + s.durationMin, 0), cycles: list.length };
+      }
+
+      const daysBack = range === "week" ? 7 : 30;
+      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (daysBack - 1)).getTime();
+      const list = state.sessions.filter((s) => parseLocalDateKey(s.date).getTime() >= cutoff);
+      return { mins: list.reduce((a, s) => a + s.durationMin, 0), cycles: list.length };
+    }
+
+    function renderClassroomView() {
+      const nickInput = document.getElementById("nickname-input");
+      if (nickInput) nickInput.value = state.profile.nickname || "Studente";
+
+      const joinBox = document.getElementById("class-join-box");
+      const activeBox = document.getElementById("class-active-box");
+
+      if (state.classroom) {
+        joinBox.classList.add("hidden");
+        activeBox.classList.remove("hidden");
+        document.getElementById("active-class-name").textContent = state.classroom.name;
+        document.getElementById("active-class-code").textContent = state.classroom.code;
+        document.getElementById("sync-badge").textContent = cloudReady
+          ? "Live Cloud"
+          : (FIREBASE_CONFIG.enabled ? "Connessione..." : "Modalità Locale");
+        document.getElementById("toggle-demo-peers").checked = !!state.showDemoPeers;
+      } else {
+        joinBox.classList.remove("hidden");
+        activeBox.classList.add("hidden");
+      }
+
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      // Stile bottoni filtro periodo
+      document.querySelectorAll(".lb-range-btn").forEach((btn) => {
+        const active = btn.dataset.range === leaderboardRange;
+        btn.style.backgroundColor = active ? "var(--accent-soft)" : "transparent";
+        btn.style.color = active ? "var(--accent)" : "#8B949E";
+      });
+
+      const listEl = document.getElementById("leaderboard-list");
+      if (!listEl) return;
+
+      if (!state.classroom) {
+        listEl.innerHTML = `
+          <div class="text-center py-12 px-4 rounded-2xl border border-dashed border-white/[0.08]">
+            <div class="text-sm font-medium text-[#E6EDF3]">Nessuna classe attiva</div>
+            <p class="text-xs text-[#8B949E] mt-1 max-w-sm mx-auto">
+              Crea una classe a sinistra o inserisci il codice invito di un amico per visualizzare la classifica e chi è in Focus in diretta.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const myStats = getUserMinutesForRange(leaderboardRange);
+      const myLive = isRunning && phase === "focus";
+      const currentTodayKey = getLocalDateKey(new Date());
+      let members = [];
+
+      if (cloudReady && cloudMembers.length > 0) {
+        // Dati live sincronizzati via Firebase Firestore
+        const nowMs = Date.now();
+        members = cloudMembers.map((m) => {
+          const isMe = m.uid === cloudUid;
+          let mins = 0;
+          let cycles = 0;
+          if (leaderboardRange === "today") {
+            const sameDay = m.todayKey === currentTodayKey;
+            mins = sameDay ? (m.todayMins || 0) : 0;
+            cycles = sameDay ? (m.todayCycles || 0) : 0;
+          } else if (leaderboardRange === "week") {
+            mins = m.weekMins || 0;
+            cycles = m.weekCycles || 0;
+          } else {
+            mins = m.monthMins || 0;
+            cycles = m.monthCycles || 0;
+          }
+          const freshHeartbeat = (nowMs - (m.lastHeartbeat || 0)) < 150000;
+          return {
+            id: m.uid,
+            nickname: m.nickname || "Studente",
+            isMe,
+            mins: isMe ? myStats.mins : mins,
+            cycles: isMe ? myStats.cycles : cycles,
+            streak: isMe ? calculateStreak() : (m.streak || 0),
+            inFocus: isMe ? myLive : (!!m.inFocus && freshHeartbeat)
+          };
+        });
+
+        // Garantisce la presenza immediata dell'utente corrente anche prima del primo snapshot
+        if (!members.some((m) => m.isMe)) {
+          members.push({
+            id: cloudUid || state.profile.id,
+            nickname: state.profile.nickname || "Tu",
+            isMe: true,
+            mins: myStats.mins,
+            cycles: myStats.cycles,
+            streak: calculateStreak(),
+            inFocus: myLive
+          });
+        }
+      } else {
+        members = [
+          {
+            id: state.profile.id,
+            nickname: state.profile.nickname || "Tu",
+            isMe: true,
+            mins: myStats.mins,
+            cycles: myStats.cycles,
+            streak: calculateStreak(),
+            inFocus: myLive
+          }
+        ];
+
+        // Compagni dimostrativi opzionali finché Firebase non è collegato
+        if (!FIREBASE_CONFIG.enabled && state.showDemoPeers) {
+          const mult = leaderboardRange === "today" ? 1 : (leaderboardRange === "week" ? 5 : 18);
+          members.push(
+            { id: "demo_1", nickname: "Elena",   isMe: false, mins: 150 * mult, cycles: 3 * mult, streak: 6, inFocus: true },
+            { id: "demo_2", nickname: "Lorenzo", isMe: false, mins: 100 * mult, cycles: 2 * mult, streak: 4, inFocus: true },
+            { id: "demo_3", nickname: "Giulia",  isMe: false, mins: 50  * mult, cycles: 1 * mult, streak: 2, inFocus: false }
+          );
+        }
+      }
+
+      members.sort((a, b) => b.mins - a.mins || b.cycles - a.cycles);
+
+      listEl.innerHTML = members.map((m, idx) => {
+        const rank = idx + 1;
+        const medal = rank === 1 ? "🥇" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : `#${rank}`));
+
+        // Stato live: Nickname + "In Focus" + pallino lampeggiante stile radio ON AIR (mai la materia)
+        const liveHtml = m.inFocus
+          ? `<span class="inline-flex items-center gap-2 ml-2 text-[11px] font-medium" style="color: var(--accent);">
+               <span>In Focus</span>
+               <span class="on-air-dot" title="ON AIR — In sessione di studio"></span>
+             </span>`
+          : "";
+
+        return `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition ${
+            m.isMe ? "bg-[#1F242E]" : "bg-[#0F1115]/75"
+          }" style="border-color: ${m.isMe ? "var(--accent)" : "rgba(255,255,255,0.06)"};">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-8 text-center font-mono text-sm font-semibold text-[#E6EDF3] shrink-0">${medal}</div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center">
+                  <span class="text-sm font-semibold text-[#F5F5F7] truncate">${escapeHtml(m.nickname)}</span>
+                  ${m.isMe ? '<span class="ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.08] text-[#8B949E]">TU</span>' : ""}
+                  ${liveHtml}
+                </div>
+                <div class="text-[11px] text-[#8B949E] mt-0.5">
+                  ${m.cycles} ${m.cycles === 1 ? "ciclo" : "cicli"} · Streak ${m.streak}g
+                </div>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0">
+              <div class="text-sm sm:text-base font-mono font-semibold text-[#F5F5F7]">${formatMinutesReadable(m.mins)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================
+    // SINCRONIZZAZIONE CLOUD FIREBASE SPARK (0 €)
+    // =========================================================
+    async function initFirebaseCloud() {
+      if (!FIREBASE_CONFIG.enabled || !FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) {
+        cloudReady = false;
+        return;
+      }
+
+      try {
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+
+        const app = appMod.initializeApp({
+          apiKey: FIREBASE_CONFIG.apiKey,
+          authDomain: FIREBASE_CONFIG.authDomain,
+          projectId: FIREBASE_CONFIG.projectId,
+          storageBucket: FIREBASE_CONFIG.storageBucket,
+          messagingSenderId: FIREBASE_CONFIG.messagingSenderId,
+          appId: FIREBASE_CONFIG.appId
+        });
+
+        const auth = authMod.getAuth(app);
+        const cred = await authMod.signInAnonymously(auth);
+        cloudUid = cred.user.uid;
+        cloudDb = fsMod.getFirestore(app);
+        cloudApi = fsMod;
+        cloudReady = true;
+
+        // Heartbeat ogni 45s per mantenere viva la spia "ON AIR" solo quando si è davvero attivi
+        if (cloudHeartbeatTimer) clearInterval(cloudHeartbeatTimer);
+        cloudHeartbeatTimer = setInterval(() => {
+          if (state.classroom && isRunning && phase === "focus") {
+            syncCloudMember();
+          }
+        }, 45000);
+
+        // Spegne lo stato live quando si chiude la scheda o la PWA
+        window.addEventListener("beforeunload", () => {
+          if (state.classroom && isRunning && phase === "focus") {
+            syncCloudMember(true);
+          }
+        });
+
+        if (state.classroom) {
+          subscribeClassroomCloud();
+          syncCloudMember();
+        }
+        renderClassroomView();
+      } catch (err) {
+        console.warn("Errore inizializzazione Firebase Cloud:", err);
+        cloudReady = false;
+        renderClassroomView();
+      }
+    }
+
+    function unsubscribeClassroomCloud() {
+      if (typeof cloudUnsubscribe === "function") {
+        cloudUnsubscribe();
+        cloudUnsubscribe = null;
+      }
+    }
+
+    function subscribeClassroomCloud() {
+      unsubscribeClassroomCloud();
+      if (!cloudReady || !cloudApi || !cloudDb || !state.classroom) return;
+
+      try {
+        const colRef = cloudApi.collection(cloudDb, "classes", state.classroom.code, "members");
+        cloudUnsubscribe = cloudApi.onSnapshot(
+          colRef,
+          (snapshot) => {
+            cloudMembers = snapshot.docs.map((d) => ({ uid: d.id, ...d.data() }));
+
+            // Aggiorna automaticamente il nome della classe se creato da un amico
+            const named = cloudMembers.find((m) => m.className && !m.className.startsWith("Classe KRN-"));
+            if (named && state.classroom && state.classroom.name.startsWith("Classe ")) {
+              state.classroom.name = named.className;
+              saveState();
+              const titleEl = document.getElementById("active-class-name");
+              if (titleEl) titleEl.textContent = state.classroom.name;
+            }
+
+            if (currentTab === "class") renderLeaderboard();
+          },
+          (error) => {
+            console.warn("Errore ascolto classifica cloud:", error);
+          }
+        );
+      } catch (err) {
+        console.warn("Impossibile iscriversi alla classe cloud:", err);
+      }
+    }
+
+    async function syncCloudMember(forceOffline = false) {
+      if (!cloudReady || !cloudApi || !cloudDb || !cloudUid || !state.classroom) return;
+      try {
+        const todayStats = getUserMinutesForRange("today");
+        const weekStats = getUserMinutesForRange("week");
+        const monthStats = getUserMinutesForRange("month");
+        const docRef = cloudApi.doc(cloudDb, "classes", state.classroom.code, "members", cloudUid);
+
+        await cloudApi.setDoc(docRef, {
+          uid: cloudUid,
+          nickname: state.profile.nickname || "Studente",
+          className: state.classroom.name || ("Classe " + state.classroom.code),
+          inFocus: forceOffline ? false : (isRunning && phase === "focus"),
+          lastHeartbeat: Date.now(),
+          todayKey: getLocalDateKey(new Date()),
+          todayMins: todayStats.mins,
+          todayCycles: todayStats.cycles,
+          weekMins: weekStats.mins,
+          weekCycles: weekStats.cycles,
+          monthMins: monthStats.mins,
+          monthCycles: monthStats.cycles,
+          streak: calculateStreak(),
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.warn("Errore invio stato cloud:", err);
+      }
+    }
+
+    // =========================================================
+    // PWA: INSTALLAZIONE DESKTOP, AUTO-AGGIORNAMENTO & KIT FILE
+    // =========================================================
+    function initPWA() {
+      if (pwaInitialized) return;
+      pwaInitialized = true;
+
+      // Cattura il prompt nativo di installazione Desktop (Chrome / Edge)
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById("pwa-install-btn");
+        if (btn) {
+          btn.classList.remove("hidden");
+          btn.classList.add("flex");
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        const btn = document.getElementById("pwa-install-btn");
+        if (btn) btn.classList.add("hidden");
+        showToast("KronoSTEM installato sul dispositivo!");
+      });
+
+      // Registra Service Worker su HTTPS / localhost per offline + aggiornamenti automatici
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        navigator.serviceWorker.register("./sw.js").then((reg) => {
+          reg.addEventListener("updatefound", () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener("statechange", () => {
+              if (nw.state === "installed" && navigator.serviceWorker.controller) {
+                showToast("Nuova versione di KronoSTEM pronta — riapri per aggiornare");
+              }
+            });
+          });
+        }).catch(() => {});
+      }
+    }
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) {
+        showToast("Usa il menu del browser → Installa KronoSTEM");
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch (e) {}
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("pwa-install-btn");
+      if (btn) btn.classList.add("hidden");
+    }
+
+    function openPwaKitModal() {
+      const statusEl = document.getElementById("pwa-kit-cloud-status");
+      if (statusEl) {
+        statusEl.textContent = cloudReady
+          ? "Connesso a Firebase (Live Cloud)"
+          : (FIREBASE_CONFIG.enabled ? "Configurato (in attesa connessione)" : "Modalità Locale");
+      }
+      document.getElementById("pwa-kit-modal").classList.remove("hidden");
+    }
+
+    function closePwaKitModal() {
+      document.getElementById("pwa-kit-modal").classList.add("hidden");
+    }
+
+    function triggerTextDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`${filename} scaricato`);
+    }
+
+    function downloadManifestFile() {
+      const manifest = {
+        name: "KronoSTEM — Dark Lab",
+        short_name: "KronoSTEM",
+        description: "Focus timer stile Dark Lab per materie scientifiche con statistiche e classifica classe.",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        background_color: "#0F1115",
+        theme_color: "#0F1115",
+        icons: [
+          { src: "./icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
+          { src: "./icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
+        ]
+      };
+      triggerTextDownload("manifest.json", JSON.stringify(manifest, null, 2), "application/manifest+json");
+    }
+
+    function downloadServiceWorkerFile() {
+      const swCode = [
+        "// KronoSTEM Service Worker — Network-First per aggiornamenti automatici + supporto offline",
+        "const CACHE_NAME = 'kronostem-cache-v1';",
+        "const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];",
+        "",
+        "self.addEventListener('install', (event) => {",
+        "  self.skipWaiting();",
+        "  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS).catch(() => {})));",
+        "});",
+        "",
+        "self.addEventListener('activate', (event) => {",
+        "  event.waitUntil(",
+        "    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))",
+        "      .then(() => self.clients.claim())",
+        "  );",
+        "});",
+        "",
+        "self.addEventListener('fetch', (event) => {",
+        "  if (event.request.method !== 'GET') return;",
+        "  event.respondWith(",
+        "    fetch(event.request)",
+        "      .then((response) => {",
+        "        if (response && response.status === 200 && response.type === 'basic') {",
+        "          const clone = response.clone();",
+        "          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));",
+        "        }",
+        "        return response;",
+        "      })",
+        "      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))",
+        "  );",
+        "});"
+      ].join("\n");
+      triggerTextDownload("sw.js", swCode, "application/javascript");
+    }
+
+    function downloadPngIcon(size) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      // Sfondo Dark Lab arrotondato
+      const radius = size * 0.22;
+      ctx.fillStyle = "#0F1115";
+      ctx.beginPath();
+      ctx.moveTo(radius, 0);
+      ctx.lineTo(size - radius, 0);
+      ctx.quadraticCurveTo(size, 0, size, radius);
+      ctx.lineTo(size, size - radius);
+      ctx.quadraticCurveTo(size, size, size - radius, size);
+      ctx.lineTo(radius, size);
+      ctx.quadraticCurveTo(0, size, 0, size - radius);
+      ctx.lineTo(0, radius);
+      ctx.quadraticCurveTo(0, 0, radius, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Anello blu elettrico
+      ctx.strokeStyle = "#3B82F6";
+      ctx.lineWidth = size * 0.078;
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.34, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Lettera K minimal stile KronoSTEM
+      ctx.strokeStyle = "#F5F5F7";
+      ctx.lineWidth = size * 0.068;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(size * 0.405, size * 0.33);
+      ctx.lineTo(size * 0.405, size * 0.67);
+      ctx.moveTo(size * 0.405, size * 0.50);
+      ctx.lineTo(size * 0.595, size * 0.33);
+      ctx.moveTo(size * 0.47, size * 0.445);
+      ctx.lineTo(size * 0.61, size * 0.67);
+      ctx.stroke();
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `icon-${size}.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`icon-${size}.png scaricata`);
+      }, "image/png");
+    }
+
+    function copyFirestoreRules() {
+      const rules = [
+        "rules_version = '2';",
+        "service cloud.firestore {",
+        "  match /databases/{database}/documents {",
+        "    match /classes/{classCode}/members/{userId} {",
+        "      allow read: if request.auth != null;",
+        "      allow write: if request.auth != null && request.auth.uid == userId;",
+        "    }",
+        "  }",
+        "}"
+      ].join("\n");
+      copyToClipboard(rules, "Regole Firestore copiate negli appunti!");
+    }
+
+    // =========================================================
+    // NAVIGAZIONE TAB, MODALITÀ ZEN, BACKUP & MODALE RESET
+    // =========================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      ["timer", "stats", "class"].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      renderNavTabs();
+      if (tab === "stats") renderStatsView();
+      if (tab === "class") renderClassroomView();
+    }
+
+    function renderNavTabs() {
+      ["timer", "stats", "class"].forEach((t) => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (!btn) return;
+        const active = t === currentTab;
+        if (active) {
+          btn.style.backgroundColor = "var(--accent-soft)";
+          btn.style.color = "var(--accent)";
+        } else {
+          btn.style.backgroundColor = "transparent";
+          btn.style.color = "#8B949E";
+        }
+      });
+    }
+
+    function toggleZenMode() {
+      if (currentTab !== "timer") switchTab("timer");
+      document.body.classList.toggle("zen-mode");
+    }
+
+    function exportData() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `kronostem-backup-${getLocalDateKey(new Date())}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Backup JSON esportato");
+      } catch (e) {
+        showToast("Errore durante l'esportazione");
+      }
+    }
+
+    function importData(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || typeof parsed !== "object") throw new Error("Formato non valido");
+          state = { ...createDefaultState(), ...parsed };
+          saveState();
+          initUI();
+          renderStatsView();
+          showToast("Backup importato con successo");
+        } catch (err) {
+          showToast("File JSON non valido");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function openResetModal() {
+      document.getElementById("reset-modal").classList.remove("hidden");
+    }
+
+    function closeResetModal() {
+      document.getElementById("reset-modal").classList.add("hidden");
+    }
+
+    function confirmResetAllData() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      stopTimerInterval();
+      isRunning = false;
+      state = createDefaultState();
+      phase = "focus";
+      completedCyclesInBlock = 0;
+      totalSeconds = getPhaseDurationMinutes("focus") * 60;
+      remainingSeconds = totalSeconds;
+      closeResetModal();
+      initUI();
+      if (currentTab === "stats") renderStatsView();
+      if (currentTab === "class") renderClassroomView();
+      showToast("Tutti i dati sono stati azzerati");
+    }
+
+    function copyToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      } catch (e) {
+        showToast("Impossibile copiare automaticamente");
+      }
+    }
+
+    // =========================================================
+    // SCORCIATOIE DA TASTIERA
+    // =========================================================
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable) {
+        return;
+      }
+
+      if (e.code === "Space") {
+        e.preventDefault();
+        toggleTimer();
+      } else if (e.key === "r" || e.key === "R") {
+        e.preventDefault();
+        resetTimer();
+      } else if (e.key === "z" || e.key === "Z") {
+        e.preventDefault();
+        toggleZenMode();
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        addFiveMinutes();
+      }
+    });
+
+    // =========================================================
+    // ESPOSIZIONE ESPLICITA HANDLER GLOBALI & AVVIO
+    // =========================================================
+    Object.assign(window, {
+      switchTab,
+      selectPreset,
+      applyCustomPreset,
+      switchPhase,
+      toggleTimer,
+      resetTimer,
+      addFiveMinutes,
+      skipPhase,
+      openMiniTimer,
+      closeFloatingMiniTimer,
+      toggleZenMode,
+      updateSettings,
+      playDoubleBeep,
+      requestNotificationPermission,
+      addSubject,
+      addTask,
+      selectTask,
+      toggleTaskDone,
+      deleteTask,
+      clearCompletedTasks,
+      changeCalendarMonth,
+      goToCalendarToday,
+      selectCalendarDay,
+      copyDailySummary,
+      saveNickname,
+      createClassroom,
+      joinClassroom,
+      leaveClassroom,
+      toggleDemoPeers,
+      copyInviteLink,
+      setLeaderboardRange,
+      exportData,
+      importData,
+      openResetModal,
+      closeResetModal,
+      confirmResetAllData,
+      installPWA,
+      openPwaKitModal,
+      closePwaKitModal,
+      downloadManifestFile,
+      downloadServiceWorkerFile,
+      downloadPngIcon,
+      copyFirestoreRules
+    });
+
+    function initUI() {
+      // Sincronizza input custom e switch
+      document.getElementById("custom-focus").value = state.custom.focus;
+      document.getElementById("custom-short").value = state.custom.short;
+      document.getElementById("custom-long").value = state.custom.long;
+      document.getElementById("custom-cycles").value = state.custom.cycles;
+      document.getElementById("custom-panel").classList.toggle("hidden", state.preset !== "custom");
+
+      document.getElementById("toggle-auto-break").checked = !!state.settings.autoStartBreak;
+      document.getElementById("toggle-auto-focus").checked = !!state.settings.autoStartFocus;
+      document.getElementById("toggle-sound").checked = state.settings.soundEnabled !== false;
+      document.getElementById("app-version-label").textContent = `v${APP_VERSION}`;
+
+      // Controlla eventuale link d'invito ?classe=KRN-XXXX all'avvio
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const invitedCode = params.get("classe");
+        if (invitedCode && (!state.classroom || state.classroom.code !== invitedCode.toUpperCase())) {
+          joinClassroom(invitedCode);
+        }
+      } catch (e) {}
+
+      applyPhaseTheme();
+      renderSubjectsDropdown();
+      renderTasks();
+      updateNotificationButton();
+      updateQuickStats();
+      updateTimerUI();
+      updateLiveNavIndicator();
+      renderClassroomView();
+    }
+
+    // Avvio sicuro al caricamento del DOM
+    initDraggableMiniTimer();
+    initPWA();
+    initUI();
+    initFirebaseCloud();
+  </script>
+</body>
+</html>
