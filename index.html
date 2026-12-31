@@ -183,23 +183,395 @@
       animation: onAirBlink 1.35s ease-in-out infinite;
     }
 
-    /* Modalità Zen: nasconde elementi non essenziali */
+    /* =========================================================
+       MODALITÀ ZEN IMMERSIVA 3D & TRANSIZIONE FLUIDA STILE APPLE
+       ========================================================= */
+    /* Velo nero puro per la frazione di secondo di blackout totale */
+    #zen-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background-color: #000000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.20s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    body.zen-blackout #zen-curtain {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    body.zen-curtain-instant #zen-curtain {
+      transition: none !important;
+    }
+    body.zen-blackout-lift #zen-curtain {
+      opacity: 0;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Leggero allontanamento della dashboard prima del blackout */
+    #main-shell {
+      transition: opacity 0.20s ease, transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), filter 0.22s ease;
+    }
+/* ... existing code ... -->
+    /* Rimbalzo di luce soffusa sulle pareti buie della stanza */
+    #zen-room-walls {
+      position: absolute;
+      inset: -12%;
+      background:
+        radial-gradient(ellipse 62% 54% at 50% 46%, var(--accent-soft) 0%, rgba(10, 13, 20, 0.28) 44%, #000000 76%);
+      opacity: 0;
+      transform: scale(0.68);
+      transition: opacity 1.55s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
+                  transform 1.65s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
+    }
+
+    /* Alone volumetrico che si irradia dalla sfera luminosa */
+    #zen-core-glow {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      width: min(94vmin, 840px);
+      height: min(94vmin, 840px);
+      border-radius: 9999px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, var(--accent-soft) 34%, transparent 68%);
+      filter: blur(56px);
+      transform: translate(-50%, -50%) scale(0.48);
+      opacity: 0;
+      transition: opacity 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.04s,
+                  transform 1.50s cubic-bezier(0.16, 1, 0.3, 1) 0.04s;
+    }
+
+    /* Piano prospettico 3D inferiore che raccoglie il riflesso della sfera sul pavimento */
+    #zen-floor-stage {
+      position: absolute;
+      left: 50%;
+      bottom: -9vmin;
+      width: min(120vmin, 1080px);
+      height: 44vmin;
+      transform: translateX(-50%);
+      perspective: 760px;
+      pointer-events: none;
+    }
+    #zen-floor-glow {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 42%, var(--accent-glow) 0%, var(--accent-soft) 34%, transparent 68%);
+      filter: blur(36px);
+      transform: rotateX(76deg) scale(0.46);
+      opacity: 0;
+      transition: opacity 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.09s,
+                  transform 1.7s cubic-bezier(0.16, 1, 0.3, 1) 0.09s;
+    }
+    body.zen-blackout #zen-curtain {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    body.zen-curtain-instant #zen-curtain {
+      transition: none !important;
+    }
+    body.zen-blackout-lift #zen-curtain {
+      opacity: 0;
+      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Leggero allontanamento della dashboard prima del blackout */
+    #main-shell {
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.32, 0.72, 0, 1), filter 0.32s ease;
+    }
+    body.zen-blackout:not(.zen-mode) #main-shell {
+      opacity: 0;
+      transform: scale(0.97);
+      filter: blur(8px);
+    }
+
+    /* Stanza 3D completamente buia illuminata dalla sfera del timer */
+    #zen-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      background-color: #000000;
+      overflow: hidden;
+      transition: opacity 0.35s ease;
+    }
+    body.zen-mode #zen-backdrop {
+      opacity: 1;
+    }
+
+    /* Rimbalzo di luce soffusa sulle pareti buie della stanza */
+    #zen-room-walls {
+      position: absolute;
+      inset: -12%;
+      background:
+        radial-gradient(ellipse 62% 54% at 50% 46%, var(--accent-soft) 0%, rgba(10, 13, 20, 0.28) 44%, #000000 76%);
+      opacity: 0;
+      transform: scale(0.68);
+      transition: opacity 1.55s cubic-bezier(0.16, 1, 0.3, 1) 0.12s,
+                  transform 1.65s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
+    }
+
+    /* Alone volumetrico che si irradia dalla sfera luminosa */
+    #zen-core-glow {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      width: min(94vmin, 840px);
+      height: min(94vmin, 840px);
+      border-radius: 9999px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, var(--accent-soft) 34%, transparent 68%);
+      filter: blur(56px);
+      transform: translate(-50%, -50%) scale(0.48);
+      opacity: 0;
+      transition: opacity 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.08s,
+                  transform 1.50s cubic-bezier(0.16, 1, 0.3, 1) 0.08s;
+    }
+
+    /* Piano prospettico 3D inferiore che raccoglie il riflesso della sfera sul pavimento */
+    #zen-floor-stage {
+      position: absolute;
+      left: 50%;
+      bottom: -9vmin;
+      width: min(120vmin, 1080px);
+      height: 44vmin;
+      transform: translateX(-50%);
+      perspective: 760px;
+      pointer-events: none;
+    }
+    #zen-floor-glow {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 42%, var(--accent-glow) 0%, var(--accent-soft) 34%, transparent 68%);
+      filter: blur(36px);
+      transform: rotateX(76deg) scale(0.46);
+      opacity: 0;
+      transition: opacity 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.18s,
+                  transform 1.7s cubic-bezier(0.16, 1, 0.3, 1) 0.18s;
+    }
+
+    /* Vignettatura profonda per chiudere gli angoli della stanza 3D nel nero assoluto */
+    #zen-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 46%, transparent 36%, rgba(0, 0, 0, 0.78) 76%, #000000 100%);
+    }
+
+    @keyframes zenOrbBreathe {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(0.96);
+        opacity: 0.52;
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.06);
+        opacity: 0.74;
+      }
+    }
+
+    @keyframes zenFloorBreathe {
+      0%, 100% {
+        transform: rotateX(76deg) scale(0.95);
+        opacity: 0.42;
+      }
+      50% {
+        transform: rotateX(76deg) scale(1.06);
+        opacity: 0.62;
+      }
+    }
+
+    /* Accensione della stanza 3D quando la sfera emerge dal buio */
+    body.zen-mode.zen-orb-lit #zen-room-walls {
+      opacity: 0.95;
+      transform: scale(1);
+    }
+    body.zen-mode.zen-orb-lit #zen-core-glow {
+      opacity: 0.62;
+      transform: translate(-50%, -50%) scale(1);
+      animation: zenOrbBreathe 9s ease-in-out 1.5s infinite;
+    }
+    body.zen-mode.zen-orb-lit #zen-floor-glow {
+      opacity: 0.52;
+      transform: rotateX(76deg) scale(1);
+      animation: zenFloorBreathe 9s ease-in-out 1.5s infinite;
+    }
+
+    /* Micro-messaggio di ingresso che sfuma automaticamente */
+    @keyframes zenCueFade {
+      0% { opacity: 0; transform: translate(-50%, 6px); letter-spacing: 0.36em; }
+      24% { opacity: 0.75; transform: translate(-50%, 0); letter-spacing: 0.28em; }
+      74% { opacity: 0.75; transform: translate(-50%, 0); letter-spacing: 0.28em; }
+      100% { opacity: 0; transform: translate(-50%, -6px); letter-spacing: 0.32em; }
+    }
+
+    #zen-entry-cue {
+      position: fixed;
+      top: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      pointer-events: none;
+      opacity: 0;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      color: #E6EDF3;
+      white-space: nowrap;
+    }
+
+    body.zen-entering #zen-entry-cue {
+      animation: zenCueFade 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Bagliore sferico interno delicato che dà profondità 3D al cerchio in Zen */
+    #timer-ring-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -12%;
+      border-radius: 9999px;
+      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 62%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.zen-mode.zen-orb-lit #timer-ring-wrap::before {
+      opacity: 0.85;
+    }
+
+    /* Stato attivo Modalità Zen */
+    body.zen-mode {
+      background-color: #000000;
+      background-image: none;
+    }
     body.zen-mode .zen-hide {
       display: none !important;
     }
+    body.zen-mode #main-shell {
+      position: relative;
+      z-index: 20;
+      max-width: 100% !important;
+      padding: 0 !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    body.zen-mode #tab-timer {
+      width: 100%;
+    }
     body.zen-mode #timer-layout {
       grid-template-columns: 1fr !important;
-      max-width: 560px;
+      max-width: 100%;
+      width: 100%;
       margin: 0 auto;
     }
     body.zen-mode #timer-card {
       background: transparent;
       border-color: transparent;
-      min-height: calc(100vh - 90px);
+      box-shadow: none;
+      min-height: 100vh;
+      width: 100%;
+      padding: 1.5rem;
       justify-content: center;
     }
-    body.zen-mode #zen-exit-btn {
+    body.zen-mode #timer-ring-wrap {
+      width: min(72vmin, 600px) !important;
+      height: min(72vmin, 600px) !important;
+      margin-bottom: 1.65rem;
+      will-change: transform, opacity, filter;
+    }
+    body.zen-mode #phase-badge {
+      font-size: clamp(0.72rem, 1.5vmin, 0.95rem);
+      letter-spacing: 0.24em;
+      padding: 0.3rem 0.9rem;
+      margin-bottom: 1rem;
+    }
+    body.zen-mode #time-display {
+      font-size: clamp(4.25rem, 15vmin, 9rem) !important;
+      text-shadow: 0 0 36px var(--accent-soft);
+    }
+    body.zen-mode #active-task-label {
+      max-width: 68%;
+      font-size: clamp(0.8rem, 1.6vmin, 1.02rem);
+      margin-top: 1.15rem;
+      opacity: 0.72;
+    }
+
+    /* Sfera spenta nello spazio buio un attimo prima di illuminarsi */
+    body.zen-mode.zen-orb-hidden #timer-ring-wrap {
+      opacity: 0;
+      transform: scale(0.82) translateY(8px);
+      filter: blur(18px) brightness(0.35);
+      transition: none !important;
+    }
+    body.zen-mode.zen-orb-hidden #cycle-dots-wrap,
+    body.zen-mode.zen-orb-hidden #timer-controls {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: none !important;
+    }
+    body.zen-mode.zen-orb-hidden #zen-exit-btn {
       display: inline-flex !important;
+      opacity: 0;
+      transition: none !important;
+    }
+
+    /* Emersione fluida stile Apple della sfera luminosa dal buio */
+    body.zen-mode.zen-orb-lit #timer-ring-wrap {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      filter: blur(0px) brightness(1);
+      transition: opacity 1.10s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 1.25s cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.zen-mode.zen-orb-lit #cycle-dots-wrap {
+      opacity: 0.55;
+      transform: translateY(0);
+      transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.42s,
+                  transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.42s;
+    }
+    body.zen-mode.zen-orb-lit #timer-controls {
+      opacity: 0.22;
+      transform: translateY(0);
+      transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.52s,
+                  transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.52s;
+    }
+    body.zen-mode.zen-orb-lit #timer-controls:hover,
+    body.zen-mode.zen-orb-lit #timer-controls:focus-within {
+      opacity: 1;
+      transition: opacity 0.28s ease;
+    }
+    body.zen-mode.zen-orb-lit #zen-exit-btn {
+      display: inline-flex !important;
+      opacity: 0.28;
+      transition: opacity 0.8s ease 0.58s;
+    }
+    body.zen-mode.zen-orb-lit #zen-exit-btn:hover {
+      opacity: 1;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Spegnimento morbido in uscita da Zen */
+    body.zen-mode.zen-exiting #timer-ring-wrap {
+      opacity: 0;
+      transform: scale(0.92);
+      filter: blur(10px) brightness(0.45);
+      transition: opacity 0.20s ease, transform 0.20s ease, filter 0.20s ease;
+    }
+    body.zen-mode.zen-exiting #zen-room-walls,
+    body.zen-mode.zen-exiting #zen-core-glow,
+    body.zen-mode.zen-exiting #zen-floor-glow {
+      opacity: 0 !important;
+      animation: none !important;
+      transition: opacity 0.20s ease !important;
+    }
+    body.zen-mode.zen-exiting #zen-room-walls,
+    body.zen-mode.zen-exiting #zen-core-glow,
+    body.zen-mode.zen-exiting #zen-floor-glow {
+      opacity: 0 !important;
+      animation: none !important;
+      transition: opacity 0.28s ease !important;
     }
 
     /* Scrollbar discreta Dark Lab */
@@ -226,6 +598,19 @@
   </style>
 </head>
 <body class="flex flex-col min-h-screen selection:bg-blue-500/30 selection:text-white">
+
+  <!-- Stanza 3D buia & illuminazione sferica per Modalità Zen -->
+  <div id="zen-backdrop" aria-hidden="true">
+    <div id="zen-room-walls"></div>
+    <div id="zen-core-glow"></div>
+    <div id="zen-floor-stage">
+      <div id="zen-floor-glow"></div>
+    </div>
+    <div id="zen-vignette"></div>
+  </div>
+  <!-- Velo nero puro per il blackout fluido in ingresso e uscita Zen -->
+  <div id="zen-curtain" aria-hidden="true"></div>
+  <div id="zen-entry-cue" aria-hidden="true">Modalità Zen · Solo Focus</div>
 
   <!-- =========================================================
        HEADER PRINCIPALE (NASCOSTO IN MODALITÀ ZEN)
@@ -295,13 +680,13 @@
   <!-- Bottone flottante per uscire dalla Modalità Zen -->
   <button id="zen-exit-btn" onclick="toggleZenMode()" class="hidden fixed top-5 right-5 z-40 px-3.5 py-2 rounded-xl bg-[#181B22]/90 hover:bg-[#1F242E] border border-white/[0.1] text-xs font-medium text-[#E6EDF3] items-center gap-2 backdrop-blur-md transition">
     <span>Esci da Zen</span>
-    <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white/[0.07] rounded text-[#8B949E]">Z</kbd>
+    <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white/[0.07] rounded text-[#8B949E]">Z / Esc</kbd>
   </button>
 
   <!-- =========================================================
        CONTENUTO PRINCIPALE
        ========================================================= -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+  <main id="main-shell" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
     <!-- ==================== TAB 1: TIMER & TASK ==================== -->
     <section id="tab-timer" class="block">
@@ -379,7 +764,7 @@
           </div>
 
           <!-- ANELLO CIRCOLARE SVG 3-LAYER (ARCO PERCORSO NERO PURO) + TIMER STILE APPLE -->
-          <div class="relative w-[280px] h-[280px] sm:w-[340px] sm:h-[340px] flex items-center justify-center mb-6">
+          <div id="timer-ring-wrap" class="relative w-[280px] h-[280px] sm:w-[340px] sm:h-[340px] flex items-center justify-center mb-6">
             <svg class="w-full h-full overflow-visible" viewBox="0 0 320 320">
               <defs>
                 <filter id="ring-glow" x="-25%" y="-25%" width="150%" height="150%">
@@ -430,13 +815,13 @@
           </div>
 
           <!-- Indicatori visivi dei cicli fino alla pausa lunga -->
-          <div class="flex items-center gap-2.5 mb-7" title="Cicli completati verso la pausa lunga">
+          <div id="cycle-dots-wrap" class="flex items-center gap-2.5 mb-7" title="Cicli completati verso la pausa lunga">
             <div id="cycle-dots" class="flex items-center gap-2"></div>
             <span id="cycle-counter-text" class="text-[11px] font-mono text-[#8B949E] ml-1">0/2 cicli</span>
           </div>
 
           <!-- Controlli Principali -->
-          <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+          <div id="timer-controls" class="flex flex-wrap items-center justify-center gap-3 w-full">
             <button onclick="resetTimer()" title="Reset (Tasto R)" class="w-11 h-11 rounded-2xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-[#8B949E] hover:text-[#E6EDF3] flex items-center justify-center transition">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -816,7 +1201,7 @@
       <button onclick="openPwaKitModal()" class="hover:text-[#E6EDF3] underline underline-offset-4 decoration-white/20 transition">
         Kit PWA & Cloud
       </button>
-      <span id="app-version-label" class="font-mono tabular-nums">v1.2.1</span>
+      <span id="app-version-label" class="font-mono tabular-nums">v1.4.1</span>
     </div>
   </footer>
 
@@ -935,7 +1320,7 @@
     // =========================================================
     // CONFIGURAZIONE APP & PREDISPOSIZIONE FIREBASE (0 €)
     // =========================================================
-    const APP_VERSION = "1.2.1";
+    const APP_VERSION = "1.4.1";
     const STORAGE_KEY = "kronostem_darklab_v1";
 
     // Configurazione Firebase Spark (0 €) attiva per la classifica live
@@ -2806,7 +3191,8 @@
     function switchTab(tab) {
       currentTab = tab;
       ["timer", "stats", "class"].forEach((t) => {
-        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        const section = document.getElementById(`tab-${t}`);
+        if (section) section.classList.toggle("hidden", t !== tab);
       });
       renderNavTabs();
       if (tab === "stats") renderStatsView();
@@ -2818,19 +3204,73 @@
         const btn = document.getElementById(`nav-${t}`);
         if (!btn) return;
         const active = t === currentTab;
-        if (active) {
-          btn.style.backgroundColor = "var(--accent-soft)";
-          btn.style.color = "var(--accent)";
-        } else {
-          btn.style.backgroundColor = "transparent";
-          btn.style.color = "#8B949E";
-        }
+        btn.style.backgroundColor = active ? "var(--accent-soft)" : "transparent";
+        btn.style.color = active ? "var(--accent)" : "#8B949E";
       });
     }
 
+    let zenTimers = [];
+
+    function clearZenTimers() {
+      zenTimers.forEach((id) => clearTimeout(id));
+      zenTimers = [];
+    }
+
     function toggleZenMode() {
-      if (currentTab !== "timer") switchTab("timer");
-      document.body.classList.toggle("zen-mode");
+      clearZenTimers();
+      const body = document.body;
+      const inZen = body.classList.contains("zen-mode") && !body.classList.contains("zen-exiting");
+
+      if (!inZen) {
+        if (currentTab !== "timer") switchTab("timer");
+
+        // Fase 1 (0ms): La dashboard si allontana rapidamente dietro un blackout nero puro
+        body.classList.remove("zen-exiting", "zen-blackout-lift", "zen-curtain-instant", "zen-entering");
+        body.classList.add("zen-blackout");
+
+        // Fase 2 (210ms): Nel nero assoluto, prepara la stanza 3D con la sfera ancora spenta
+        zenTimers.push(setTimeout(() => {
+          body.classList.add("zen-mode", "zen-orb-hidden");
+          body.classList.remove("zen-orb-lit");
+          void body.offsetWidth; // blocca lo stato iniziale nascosto prima dell'accensione
+        }, 210));
+
+        // Fase 3 (280ms — pausa al buio totale dimezzata):
+        // Sostituisce senza stacchi il velo nero con la stanza #000000 e illumina la sfera 3D
+        zenTimers.push(setTimeout(() => {
+          body.classList.add("zen-curtain-instant");
+          body.classList.remove("zen-blackout");
+          void body.offsetWidth;
+          body.classList.remove("zen-curtain-instant");
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              body.classList.remove("zen-orb-hidden");
+              body.classList.add("zen-orb-lit", "zen-entering");
+            });
+          });
+        }, 280));
+
+        // Pulizia finale del messaggio d'ingresso
+        zenTimers.push(setTimeout(() => {
+          body.classList.remove("zen-entering");
+        }, 2600));
+      } else {
+        // Uscita fluida speculare con blackout dimezzato
+        body.classList.remove("zen-entering", "zen-curtain-instant", "zen-blackout-lift");
+        body.classList.add("zen-exiting", "zen-blackout");
+
+        zenTimers.push(setTimeout(() => {
+          body.classList.remove("zen-mode", "zen-orb-lit", "zen-orb-hidden", "zen-exiting");
+          void body.offsetWidth;
+          body.classList.add("zen-blackout-lift");
+          body.classList.remove("zen-blackout");
+        }, 210));
+
+        zenTimers.push(setTimeout(() => {
+          body.classList.remove("zen-blackout-lift");
+        }, 700));
+      }
     }
 
     function exportData() {
@@ -2937,6 +3377,9 @@
         e.preventDefault();
         resetTimer();
       } else if (e.key === "z" || e.key === "Z") {
+        e.preventDefault();
+        toggleZenMode();
+      } else if (e.key === "Escape" && document.body.classList.contains("zen-mode")) {
         e.preventDefault();
         toggleZenMode();
       } else if (e.key === "+" || e.key === "=") {
