@@ -36,20 +36,22 @@
 
   <style>
     /* =========================================================
-       DESIGN TOKENS — DARK LAB (FISSO)
+       DESIGN TOKENS — DARK LAB PRO (FISSO)
        ========================================================= */
     :root {
-      --bg-main: #0F1115;
-      --bg-card: #181B22;
-      --bg-elevated: #1F242E;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --text-primary: #E6EDF3;
-      --text-secondary: #8B949E;
+      --bg-main: #0B0D12;
+      --bg-card: rgba(21, 25, 34, 0.78);
+      --bg-elevated: rgba(31, 36, 48, 0.88);
+      --border-subtle: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #ECF1F8;
+      --text-secondary: #8B96A8;
 
       /* Accento dinamico aggiornato da JS in base alla fase */
       --accent: #3B82F6;
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --accent-glow: rgba(59, 130, 246, 0.45);
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --accent-glow: rgba(59, 130, 246, 0.48);
+      --accent-ambient: rgba(59, 130, 246, 0.15);
     }
 
     *, *::before, *::after {
@@ -63,34 +65,271 @@
       margin: 0;
       padding: 0;
       min-height: 100vh;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Griglia tecnica sottilissima di sfondo */
-    body {
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.06), transparent 50%),
-        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
-      background-size: 100% 100%, 36px 36px, 36px 36px;
+    /* =========================================================
+       SFONDO ATMOSFERICO PREMIUM (AURA + GRIGLIA + MICRO-GRANA)
+       ========================================================= */
+    #ambient-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      transition: opacity 0.4s ease;
     }
 
-    .lab-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
+    #ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 80% 65% at 50% 25%, #000 18%, transparent 82%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 25%, #000 18%, transparent 82%);
+    }
+
+    @keyframes ambientDrift {
+      0%, 100% { transform: translate(-50%, 0) scale(1); opacity: 0.82; }
+      50% { transform: translate(-48%, 14px) scale(1.07); opacity: 1; }
+    }
+
+    #ambient-aura-top {
+      position: absolute;
+      top: -220px;
+      left: 50%;
+      width: min(1100px, 120vw);
+      height: 540px;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, var(--accent-ambient) 0%, transparent 68%);
+      filter: blur(55px);
+      transform: translateX(-50%);
+      transition: background 0.8s ease;
+      animation: ambientDrift 14s ease-in-out infinite;
+    }
+
+    #ambient-aura-bottom {
+      position: absolute;
+      bottom: -260px;
+      right: -120px;
+      width: 620px;
+      height: 460px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+      filter: blur(75px);
+      opacity: 0.42;
+      transition: background 0.8s ease;
+    }
+
+    #ambient-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.026;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     /* =========================================================
-       TIPOGRAFIA TIMER STILE APPLE & ANELLO SVG 3-LAYER
+       SUPERFICI PREMIUM IN VETRO SCURO + SPOTLIGHT CURSORE
+       ========================================================= */
+    .lab-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(28, 33, 45, 0.72) 0%, rgba(17, 20, 28, 0.88) 100%);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow:
+        0 24px 54px -26px rgba(0, 0, 0, 0.85),
+        0 1px 0 0 rgba(255, 255, 255, 0.06) inset;
+      transition: border-color 0.3s ease, box-shadow 0.35s ease, transform 0.25s ease;
+    }
+
+    .lab-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .lab-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, -20%),
+        rgba(255, 255, 255, 0.045),
+        transparent 62%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .lab-card:hover::after {
+      opacity: 1;
+    }
+    .lab-card:hover {
+      border-color: rgba(255, 255, 255, 0.125);
+    }
+    .lab-card > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .glass-header {
+      background: linear-gradient(180deg, rgba(13, 16, 23, 0.88) 0%, rgba(11, 13, 18, 0.72) 100%);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+      box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.8);
+    }
+
+    .inset-well {
+      background: rgba(8, 10, 14, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Pulsante primario luminoso con sheen diagonale */
+    .btn-primary-glow {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--accent);
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.14) 100%);
+      box-shadow:
+        0 10px 28px -8px var(--accent-glow),
+        0 1px 0 rgba(255, 255, 255, 0.34) inset,
+        0 -1px 0 rgba(0, 0, 0, 0.25) inset;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.2s ease, background-color 0.35s ease;
+    }
+    .btn-primary-glow::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.22) 50%, transparent 70%);
+      transform: translateX(-120%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .btn-primary-glow:hover {
+      filter: brightness(1.06);
+      box-shadow:
+        0 14px 34px -6px var(--accent-glow),
+        0 1px 0 rgba(255, 255, 255, 0.4) inset;
+    }
+    .btn-primary-glow:hover::after {
+      transform: translateX(120%);
+    }
+    .btn-primary-glow:active {
+      transform: scale(0.97);
+    }
+
+    /* Pulsanti secondari tattili */
+    .btn-lab {
+      background: linear-gradient(180deg, rgba(31, 37, 50, 0.72) 0%, rgba(20, 24, 34, 0.85) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 6px 16px -8px rgba(0, 0, 0, 0.65);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, color 0.2s ease;
+    }
+    .btn-lab:hover {
+      background: linear-gradient(180deg, rgba(40, 48, 64, 0.82) 0%, rgba(26, 31, 44, 0.92) 100%);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #F5F5F7;
+    }
+    .btn-lab:active {
+      transform: scale(0.97);
+    }
+
+    /* Input premium */
+    .lab-input {
+      background: rgba(9, 11, 16, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .lab-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 4px rgba(0, 0, 0, 0.45);
+      background: rgba(11, 14, 20, 0.94);
+    }
+
+    /* Chip Materia 1-click */
+    .subject-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.75rem;
+      border-radius: 0.8rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(12, 15, 22, 0.78);
+      color: #9AA5B8;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .subject-chip:hover {
+      background: rgba(25, 31, 44, 0.9);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #ECF1F8;
+    }
+    .subject-chip.is-active {
+      color: #FFFFFF;
+      background: rgba(26, 33, 48, 0.96);
+    }
+    .subject-chip .chip-del {
+      opacity: 0;
+      width: 0;
+      overflow: hidden;
+      margin-left: 0;
+      transition: opacity 0.18s ease, width 0.18s ease, margin 0.18s ease, color 0.15s ease;
+      color: #8B96A8;
+      font-size: 11px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .subject-chip:hover .chip-del,
+    .subject-chip:focus-within .chip-del {
+      opacity: 0.85;
+      width: 14px;
+      margin-left: 2px;
+    }
+    .subject-chip .chip-del:hover {
+      color: #F87171;
+      opacity: 1;
+    }
+
+    /* =========================================================
+       TIPOGRAFIA TIMER STILE APPLE & CRONOGRAFO SVG 3-LAYER
        ========================================================= */
     .apple-timer-font {
       font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
       font-weight: 500;
-      letter-spacing: -0.04em;
+      letter-spacing: -0.045em;
       color: #F5F5F7;
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1, "ss01" 1;
+    }
+
+    .timer-metallic {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 55%, #C9D3E3 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.45));
     }
 
     .timer-colon {
@@ -98,6 +337,25 @@
       top: -0.06em;
       opacity: 0.72;
       margin: 0 0.01em;
+    }
+
+    #dial-halo {
+      position: absolute;
+      inset: 6%;
+      border-radius: 9999px;
+      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 66%);
+      filter: blur(26px);
+      opacity: 0.55;
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.6s ease, background 0.5s ease;
+    }
+    .dial-halo-running {
+      opacity: 0.95 !important;
+      animation: dialBreathe 4.2s ease-in-out infinite;
+    }
+    @keyframes dialBreathe {
+      0%, 100% { transform: scale(0.97); opacity: 0.72; }
+      50% { transform: scale(1.05); opacity: 1; }
     }
 
     #progress-base {
@@ -112,7 +370,7 @@
 
     @keyframes subtlePulse {
       0%, 100% { filter: drop-shadow(0 0 6px var(--accent-glow)); }
-      50% { filter: drop-shadow(0 0 14px var(--accent-glow)); }
+      50% { filter: drop-shadow(0 0 15px var(--accent-glow)); }
     }
     .ring-running {
       animation: subtlePulse 3s ease-in-out infinite;
@@ -139,10 +397,11 @@
     .apple-slider {
       position: absolute;
       inset: 0;
-      background-color: #2A303C;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background-color: #262C39;
+      border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 9999px;
-      transition: background-color 0.28s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.28s ease;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+      transition: background-color 0.28s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.28s ease, box-shadow 0.28s ease;
     }
     .apple-slider::before {
       content: "";
@@ -151,15 +410,15 @@
       width: 19px;
       left: 2px;
       top: 2px;
-      background-color: #F5F5F7;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
       border-radius: 9999px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
       transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .apple-switch input:checked + .apple-slider {
       background-color: var(--accent);
       border-color: transparent;
-      box-shadow: 0 0 10px var(--accent-soft);
+      box-shadow: 0 0 12px var(--accent-soft), inset 0 1px 1px rgba(255, 255, 255, 0.25);
     }
     .apple-switch input:checked + .apple-slider::before {
       transform: translateX(19px);
@@ -187,6 +446,69 @@
     }
 
     /* =========================================================
+       MINI-TIMER FLOTTANTE PREMIUM CON X A SCOMPARSA TOP-RIGHT
+       ========================================================= */
+    #floating-mini-timer {
+      background: linear-gradient(180deg, rgba(22, 26, 36, 0.96) 0%, rgba(11, 14, 20, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow:
+        0 24px 54px -14px rgba(0, 0, 0, 0.92),
+        0 0 0 1px rgba(0, 0, 0, 0.6),
+        0 1px 0 rgba(255, 255, 255, 0.16) inset;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+    #floating-mini-timer::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(200px circle at 18% 0%, var(--accent-soft), transparent 68%);
+      pointer-events: none;
+    }
+    #mini-drag-handle {
+      touch-action: none;
+    }
+    #mini-close-zone {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 46px;
+      height: 36px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 6px 6px 0 0;
+      z-index: 20;
+    }
+    #mini-close-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: rgba(15, 18, 26, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ECF1F8;
+      font-size: 11px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.82);
+      transition: opacity 0.18s ease, transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
+    }
+    #mini-close-zone:hover #mini-close-btn,
+    #mini-close-btn:focus-visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+    #mini-close-btn:hover {
+      background: rgba(239, 68, 68, 0.88);
+      border-color: rgba(248, 113, 113, 0.75);
+      color: #FFFFFF;
+    }
+
+    /* =========================================================
        MODALITÀ ZEN IMMERSIVA 3D & TRANSIZIONE FLUIDA STILE APPLE
        ========================================================= */
     #zen-curtain {
@@ -211,6 +533,8 @@
     }
 
     #main-shell {
+      position: relative;
+      z-index: 15;
       transition: opacity 0.20s ease, transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), filter 0.22s ease;
     }
     body.zen-blackout:not(.zen-mode) #main-shell {
@@ -219,7 +543,6 @@
       filter: blur(8px);
     }
 
-    /* Stanza 3D completamente buia illuminata dalla sfera del timer */
     #zen-backdrop {
       position: fixed;
       inset: 0;
@@ -233,8 +556,10 @@
     body.zen-mode #zen-backdrop {
       opacity: 1;
     }
+    body.zen-mode #ambient-stage {
+      opacity: 0;
+    }
 
-    /* Rimbalzo di luce soffusa sulle pareti buie della stanza */
     #zen-room-walls {
       position: absolute;
       inset: -12%;
@@ -246,7 +571,6 @@
                   transform 1.65s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
     }
 
-    /* Alone volumetrico che si irradia dalla sfera luminosa */
     #zen-core-glow {
       position: absolute;
       top: 46%;
@@ -262,7 +586,6 @@
                   transform 1.50s cubic-bezier(0.16, 1, 0.3, 1) 0.04s;
     }
 
-    /* Piano prospettico 3D inferiore che raccoglie il riflesso della sfera sul pavimento */
     #zen-floor-stage {
       position: absolute;
       left: 50%;
@@ -285,7 +608,6 @@
                   transform 1.70s cubic-bezier(0.16, 1, 0.3, 1) 0.09s;
     }
 
-    /* Vignettatura profonda per chiudere gli angoli della stanza 3D nel nero assoluto */
     #zen-vignette {
       position: absolute;
       inset: 0;
@@ -293,25 +615,13 @@
     }
 
     @keyframes zenOrbBreathe {
-      0%, 100% {
-        transform: translate(-50%, -50%) scale(0.96);
-        opacity: 0.52;
-      }
-      50% {
-        transform: translate(-50%, -50%) scale(1.06);
-        opacity: 0.74;
-      }
+      0%, 100% { transform: translate(-50%, -50%) scale(0.96); opacity: 0.52; }
+      50% { transform: translate(-50%, -50%) scale(1.06); opacity: 0.74; }
     }
 
     @keyframes zenFloorBreathe {
-      0%, 100% {
-        transform: rotateX(76deg) scale(0.95);
-        opacity: 0.42;
-      }
-      50% {
-        transform: rotateX(76deg) scale(1.06);
-        opacity: 0.62;
-      }
+      0%, 100% { transform: rotateX(76deg) scale(0.95); opacity: 0.42; }
+      50% { transform: rotateX(76deg) scale(1.06); opacity: 0.62; }
     }
 
     body.zen-mode.zen-orb-lit #zen-room-walls {
@@ -354,7 +664,6 @@
       animation: zenCueFade 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Bagliore sferico interno delicato che dà profondità 3D al cerchio in Zen */
     #timer-ring-wrap::before {
       content: "";
       position: absolute;
@@ -369,10 +678,8 @@
       opacity: 0.85;
     }
 
-    /* Layout attivo Modalità Zen */
     body.zen-mode {
       background-color: #000000;
-      background-image: none;
     }
     body.zen-mode .zen-hide {
       display: none !important;
@@ -400,10 +707,16 @@
       background: transparent;
       border-color: transparent;
       box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       min-height: 100vh;
       width: 100%;
       padding: 1.5rem;
       justify-content: center;
+    }
+    body.zen-mode #timer-card::before,
+    body.zen-mode #timer-card::after {
+      display: none;
     }
     body.zen-mode #timer-ring-wrap {
       width: min(72vmin, 600px) !important;
@@ -419,16 +732,19 @@
     }
     body.zen-mode #time-display {
       font-size: clamp(4.25rem, 15vmin, 9rem) !important;
-      text-shadow: 0 0 36px var(--accent-soft);
+      filter: drop-shadow(0 0 36px var(--accent-soft));
     }
     body.zen-mode #active-task-label {
       max-width: 68%;
       font-size: clamp(0.8rem, 1.6vmin, 1.02rem);
       margin-top: 1.15rem;
-      opacity: 0.72;
+      opacity: 0.78;
+    }
+    body.zen-mode #eta-pill {
+      opacity: 0.52;
+      margin-top: 0.65rem;
     }
 
-    /* Sfera spenta nello spazio buio un attimo prima di illuminarsi */
     body.zen-mode.zen-orb-hidden #timer-ring-wrap {
       opacity: 0;
       transform: scale(0.82) translateY(8px);
@@ -447,7 +763,6 @@
       transition: none !important;
     }
 
-    /* Emersione fluida stile Apple della sfera luminosa dal buio */
     body.zen-mode.zen-orb-lit #timer-ring-wrap {
       opacity: 1;
       transform: scale(1) translateY(0);
@@ -483,7 +798,6 @@
       transition: opacity 0.25s ease;
     }
 
-    /* Spegnimento rapido e morbido in uscita da Zen */
     body.zen-mode.zen-exiting #timer-ring-wrap {
       opacity: 0;
       transform: scale(0.92);
@@ -499,12 +813,8 @@
     }
 
     /* =========================================================
-       UTILITÀ UI (SCROLLBAR & INPUT)
+       UTILITÀ UI (SCROLLBAR, INPUT & REDUCED MOTION)
        ========================================================= */
-    #mini-drag-handle {
-      touch-action: none;
-    }
-
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -517,16 +827,30 @@
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.24);
     }
 
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       opacity: 0.5;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      #ambient-aura-top, .dial-halo-running, .ring-running, .on-air-dot {
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen selection:bg-blue-500/30 selection:text-white">
+
+  <!-- Sfondo atmosferico Dark Lab Pro -->
+  <div id="ambient-stage" aria-hidden="true">
+    <div id="ambient-aura-top"></div>
+    <div id="ambient-aura-bottom"></div>
+    <div id="ambient-grid"></div>
+    <div id="ambient-grain"></div>
+  </div>
 
   <!-- Stanza 3D buia & illuminazione sferica per Modalità Zen -->
   <div id="zen-backdrop" aria-hidden="true">
@@ -542,13 +866,13 @@
   <div id="zen-entry-cue" aria-hidden="true">Modalità Zen · Solo Focus</div>
 
   <!-- =========================================================
-       HEADER PRINCIPALE (NASCOSTO IN MODALITÀ ZEN)
+       HEADER PRINCIPALE FLOATING GLASS (NASCOSTO IN MODALITÀ ZEN)
        ========================================================= -->
-  <header class="zen-hide sticky top-0 z-30 border-b border-white/[0.07] bg-[#0F1115]/85 backdrop-blur-md">
+  <header class="zen-hide glass-header sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <!-- Brand KronoSTEM -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-[#181B22] border border-white/[0.08] flex items-center justify-center shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="relative w-9 h-9 rounded-xl bg-[#121620] border border-white/[0.12] flex items-center justify-center shrink-0 shadow-lg" style="box-shadow: 0 0 20px -6px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.12);">
           <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" aria-hidden="true">
             <circle cx="16" cy="16" r="11" stroke="var(--accent)" stroke-width="2.5" style="transition: stroke 0.35s ease;" />
             <path d="M13 10.5V21.5M13 16L19 10.5M15 14.3L19.5 21.5" stroke="#F5F5F7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
@@ -556,15 +880,18 @@
         </div>
         <div class="leading-tight">
           <div class="font-semibold tracking-tight text-[#F5F5F7] text-sm sm:text-base flex items-center gap-2">
-            KronoSTEM
-            <span class="hidden sm:inline-block text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-white/[0.05] text-[#8B949E]">DARK LAB</span>
+            <span>KronoSTEM</span>
+            <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-[#9AA5B8]">
+              <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent);"></span>
+              DARK LAB
+            </span>
           </div>
-          <div class="text-[11px] text-[#8B949E] hidden sm:block">Focus timer per materie scientifiche</div>
+          <div class="text-[11px] text-[#8B96A8] hidden sm:block">Focus timer di precisione per materie STEM</div>
         </div>
       </div>
 
       <!-- Navigazione Tab -->
-      <nav aria-label="Sezioni principali" class="flex items-center bg-[#181B22] p-1 rounded-xl border border-white/[0.07]">
+      <nav aria-label="Sezioni principali" class="inset-well flex items-center p-1 rounded-xl">
         <button id="nav-timer" type="button" onclick="switchTab('timer')" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">
           Timer
         </button>
@@ -573,13 +900,13 @@
         </button>
         <button id="nav-class" type="button" onclick="switchTab('class')" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
           Classe
-          <span id="nav-live-indicator" class="hidden w-1.5 h-1.5 rounded-full" style="background-color: var(--accent);"></span>
+          <span id="nav-live-indicator" class="hidden w-1.5 h-1.5 rounded-full" style="background-color: var(--accent); box-shadow: 0 0 8px var(--accent);"></span>
         </button>
       </nav>
 
       <!-- Azioni rapide header -->
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <button id="pwa-install-btn" type="button" onclick="installPWA()" title="Installa KronoSTEM come app sul Desktop" class="hidden px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-white items-center gap-1.5 transition" style="background-color: var(--accent);">
+        <button id="pwa-install-btn" type="button" onclick="installPWA()" title="Installa KronoSTEM come app sul Desktop" class="btn-primary-glow hidden px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-white items-center gap-1.5">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
@@ -588,16 +915,16 @@
           <span class="hidden sm:inline">Installa</span>
         </button>
 
-        <button type="button" onclick="openMiniTimer()" title="Apri Mini-Timer rettangolare sempre visibile" aria-label="Apri Mini-Timer" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#181B22] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-medium text-[#E6EDF3] flex items-center gap-1.5 transition">
-          <svg class="w-3.5 h-3.5 text-[#8B949E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <button type="button" onclick="openMiniTimer()" title="Apri Mini-Timer sempre visibile" aria-label="Apri Mini-Timer" class="btn-lab px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium text-[#E6EDF3] flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[#9AA5B8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <rect x="2" y="4" width="20" height="16" rx="2" />
             <rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor" />
           </svg>
           <span class="hidden md:inline">Mini-Timer</span>
         </button>
 
-        <button type="button" onclick="toggleZenMode()" title="Modalità Zen (Tasto Z)" aria-label="Attiva Modalità Zen" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#181B22] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-medium text-[#E6EDF3] flex items-center gap-1.5 transition">
-          <svg class="w-3.5 h-3.5 text-[#8B949E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <button type="button" onclick="toggleZenMode()" title="Modalità Zen (Tasto Z)" aria-label="Attiva Modalità Zen" class="btn-lab px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium text-[#E6EDF3] flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[#9AA5B8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
           </svg>
           <span class="hidden md:inline">Zen</span>
@@ -607,9 +934,9 @@
   </header>
 
   <!-- Bottone flottante per uscire dalla Modalità Zen -->
-  <button id="zen-exit-btn" type="button" onclick="toggleZenMode()" class="hidden fixed top-5 right-5 z-40 px-3.5 py-2 rounded-xl bg-[#181B22]/90 hover:bg-[#1F242E] border border-white/[0.1] text-xs font-medium text-[#E6EDF3] items-center gap-2 backdrop-blur-md transition">
+  <button id="zen-exit-btn" type="button" onclick="toggleZenMode()" class="hidden fixed top-5 right-5 z-40 px-3.5 py-2 rounded-xl bg-[#161A24]/90 hover:bg-[#1F2534] border border-white/[0.12] text-xs font-medium text-[#E6EDF3] items-center gap-2 backdrop-blur-md shadow-xl transition">
     <span>Esci da Zen</span>
-    <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white/[0.07] rounded text-[#8B949E]">Z / Esc</kbd>
+    <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white/[0.08] rounded text-[#9AA5B8]">Z / Esc</kbd>
   </button>
 
   <!-- =========================================================
@@ -617,158 +944,180 @@
        ========================================================= -->
   <main id="main-shell" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-    <!-- ==================== TAB 1: TIMER & TASK ==================== -->
+    <!-- ==================== TAB 1: TIMER & MATERIA ==================== -->
     <section id="tab-timer" class="block">
-      <!-- Barra Preset Rapidi -->
+      <!-- Barra Preset Rapidi + Telemetria Oggi -->
       <div class="zen-hide mb-6 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="selectPreset('stem')" data-preset="stem" class="preset-btn px-3.5 py-2 rounded-xl border text-xs font-medium transition">
-            STEM <span class="font-mono opacity-75 ml-1">50/10</span>
+          <button type="button" onclick="selectPreset('stem')" data-preset="stem" class="preset-btn px-3.5 py-2 rounded-xl border text-xs font-medium transition flex items-center gap-1.5">
+            <span>STEM</span>
+            <span class="font-mono text-[11px] opacity-75 px-1.5 py-0.5 rounded-md bg-black/25">50/10</span>
           </button>
-          <button type="button" onclick="selectPreset('sprint')" data-preset="sprint" class="preset-btn px-3.5 py-2 rounded-xl border text-xs font-medium transition">
-            Sprint <span class="font-mono opacity-75 ml-1">25/5</span>
+          <button type="button" onclick="selectPreset('sprint')" data-preset="sprint" class="preset-btn px-3.5 py-2 rounded-xl border text-xs font-medium transition flex items-center gap-1.5">
+            <span>Sprint</span>
+            <span class="font-mono text-[11px] opacity-75 px-1.5 py-0.5 rounded-md bg-black/25">25/5</span>
           </button>
-          <button type="button" onclick="selectPreset('deep')" data-preset="deep" class="preset-btn px-3.5 py-2 rounded-xl border text-xs font-medium transition">
-            Deep <span class="font-mono opacity-75 ml-1">90/20</span>
+          <button type="button" onclick="selectPreset('deep')" data-preset="deep" class="preset-btn px-3.5 py-2 rounded-xl border text-xs font-medium transition flex items-center gap-1.5">
+            <span>Deep</span>
+            <span class="font-mono text-[11px] opacity-75 px-1.5 py-0.5 rounded-md bg-black/25">90/20</span>
           </button>
-          <button type="button" onclick="selectPreset('custom')" data-preset="custom" class="preset-btn px-3.5 py-2 rounded-xl border text-xs font-medium transition">
-            Custom
+          <button type="button" onclick="selectPreset('custom')" data-preset="custom" class="preset-btn px-3.5 py-2 rounded-xl border text-xs font-medium transition flex items-center gap-1.5">
+            <span>Custom</span>
           </button>
         </div>
 
         <!-- Mini riepilogo rapido di oggi -->
-        <div class="flex items-center gap-3 text-xs text-[#8B949E] bg-[#181B22] border border-white/[0.07] px-3.5 py-2 rounded-xl">
+        <div class="flex items-center gap-3.5 text-xs text-[#8B96A8] bg-[#141822]/85 backdrop-blur-md border border-white/[0.08] px-4 py-2 rounded-xl shadow-lg" style="box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);">
           <div class="flex items-center gap-1.5">
-            <span>Oggi:</span>
-            <strong id="quick-today-mins" class="text-[#E6EDF3] font-mono">0m</strong>
+            <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent);"></span>
+            <span>Oggi</span>
+            <strong id="quick-today-mins" class="text-[#F5F5F7] font-mono">0m</strong>
           </div>
-          <span class="opacity-30">|</span>
+          <span class="w-px h-3.5 bg-white/[0.1]"></span>
           <div class="flex items-center gap-1.5">
-            <span>Cicli:</span>
-            <strong id="quick-today-cycles" class="text-[#E6EDF3] font-mono">0</strong>
+            <span>Cicli</span>
+            <strong id="quick-today-cycles" class="text-[#F5F5F7] font-mono">0</strong>
           </div>
-          <span class="opacity-30">|</span>
+          <span class="w-px h-3.5 bg-white/[0.1]"></span>
           <div class="flex items-center gap-1.5">
-            <span>Streak:</span>
-            <strong id="quick-streak" class="text-[#E6EDF3] font-mono">0g</strong>
+            <span>Streak</span>
+            <strong id="quick-streak" class="text-[#F5F5F7] font-mono">0g</strong>
           </div>
         </div>
       </div>
 
       <!-- Pannello Personalizzazione (visibile solo con preset Custom) -->
-      <div id="custom-panel" class="zen-hide hidden mb-6 lab-card rounded-2xl p-4">
+      <div id="custom-panel" class="zen-hide hidden mb-6 lab-card rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-end gap-4">
           <div>
-            <label for="custom-focus" class="block text-[11px] uppercase tracking-wider text-[#8B949E] mb-1">Focus (min)</label>
-            <input id="custom-focus" type="number" min="1" max="180" value="50" onchange="applyCustomPreset()" class="w-24 bg-[#0F1115] border border-white/[0.1] rounded-lg px-3 py-1.5 text-sm font-mono text-[#E6EDF3] focus:outline-none focus:border-blue-500" />
+            <label for="custom-focus" class="block text-[11px] uppercase tracking-wider text-[#8B96A8] mb-1.5">Focus (min)</label>
+            <input id="custom-focus" type="number" min="1" max="180" value="50" onchange="applyCustomPreset()" class="lab-input w-24 rounded-xl px-3 py-2 text-sm font-mono text-[#F5F5F7]" />
           </div>
           <div>
-            <label for="custom-short" class="block text-[11px] uppercase tracking-wider text-[#8B949E] mb-1">Pausa breve (min)</label>
-            <input id="custom-short" type="number" min="1" max="60" value="10" onchange="applyCustomPreset()" class="w-24 bg-[#0F1115] border border-white/[0.1] rounded-lg px-3 py-1.5 text-sm font-mono text-[#E6EDF3] focus:outline-none focus:border-blue-500" />
+            <label for="custom-short" class="block text-[11px] uppercase tracking-wider text-[#8B96A8] mb-1.5">Pausa breve (min)</label>
+            <input id="custom-short" type="number" min="1" max="60" value="10" onchange="applyCustomPreset()" class="lab-input w-24 rounded-xl px-3 py-2 text-sm font-mono text-[#F5F5F7]" />
           </div>
           <div>
-            <label for="custom-long" class="block text-[11px] uppercase tracking-wider text-[#8B949E] mb-1">Pausa lunga (min)</label>
-            <input id="custom-long" type="number" min="1" max="90" value="25" onchange="applyCustomPreset()" class="w-24 bg-[#0F1115] border border-white/[0.1] rounded-lg px-3 py-1.5 text-sm font-mono text-[#E6EDF3] focus:outline-none focus:border-blue-500" />
+            <label for="custom-long" class="block text-[11px] uppercase tracking-wider text-[#8B96A8] mb-1.5">Pausa lunga (min)</label>
+            <input id="custom-long" type="number" min="1" max="90" value="25" onchange="applyCustomPreset()" class="lab-input w-24 rounded-xl px-3 py-2 text-sm font-mono text-[#F5F5F7]" />
           </div>
           <div>
-            <label for="custom-cycles" class="block text-[11px] uppercase tracking-wider text-[#8B949E] mb-1">Cicli / Pausa lunga</label>
-            <input id="custom-cycles" type="number" min="1" max="8" value="2" onchange="applyCustomPreset()" class="w-24 bg-[#0F1115] border border-white/[0.1] rounded-lg px-3 py-1.5 text-sm font-mono text-[#E6EDF3] focus:outline-none focus:border-blue-500" />
+            <label for="custom-cycles" class="block text-[11px] uppercase tracking-wider text-[#8B96A8] mb-1.5">Cicli / Pausa lunga</label>
+            <input id="custom-cycles" type="number" min="1" max="8" value="2" onchange="applyCustomPreset()" class="lab-input w-24 rounded-xl px-3 py-2 text-sm font-mono text-[#F5F5F7]" />
           </div>
-          <button type="button" onclick="applyCustomPreset(true)" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-white transition" style="background-color: var(--accent);">
+          <button type="button" onclick="applyCustomPreset(true)" class="btn-primary-glow px-5 py-2 rounded-xl text-xs font-semibold text-white">
             Applica
           </button>
         </div>
       </div>
 
-      <!-- Layout a 2 colonne: Timer a sinistra, Task & Impostazioni a destra -->
+      <!-- Layout a 2 colonne: Cronografo a sinistra, Automazioni & Materia a destra -->
       <div id="timer-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- COLONNA SINISTRA: TIMER CENTRALE -->
-        <div id="timer-card" class="lg:col-span-7 lab-card rounded-3xl p-6 sm:p-8 flex flex-col items-center">
+        <!-- COLONNA SINISTRA: CRONOMETRO DI PRECISIONE -->
+        <div id="timer-card" class="lg:col-span-7 lab-card rounded-3xl p-6 sm:p-9 flex flex-col items-center">
           <!-- Selettore manuale della fase -->
-          <div class="zen-hide flex items-center gap-1 bg-[#0F1115] p-1 rounded-xl border border-white/[0.07] mb-7">
+          <div class="zen-hide inset-well flex items-center gap-1 p-1 rounded-xl mb-7">
             <button type="button" onclick="switchPhase('focus')" data-phase="focus" class="phase-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition">Focus</button>
             <button type="button" onclick="switchPhase('short')" data-phase="short" class="phase-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition">Pausa breve</button>
             <button type="button" onclick="switchPhase('long')" data-phase="long" class="phase-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition">Pausa lunga</button>
           </div>
 
-          <!-- ANELLO CIRCOLARE SVG 3-LAYER (ARCO PERCORSO NERO PURO) + TIMER STILE APPLE -->
-          <div id="timer-ring-wrap" class="relative w-[280px] h-[280px] sm:w-[340px] sm:h-[340px] flex items-center justify-center mb-6">
-            <svg class="w-full h-full overflow-visible" viewBox="0 0 320 320" aria-hidden="true">
+          <!-- CRONOGRAFO SVG 3-LAYER + CORONA 60 TACCHE + MINUTAGGIO STILE APPLE -->
+          <div id="timer-ring-wrap" class="relative w-[290px] h-[290px] sm:w-[360px] sm:h-[360px] flex items-center justify-center mb-6">
+            <div id="dial-halo" aria-hidden="true"></div>
+
+            <svg class="w-full h-full overflow-visible relative z-10" viewBox="0 0 320 320" aria-hidden="true">
               <defs>
                 <filter id="ring-glow" x="-25%" y="-25%" width="150%" height="150%">
-                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feGaussianBlur stdDeviation="3.6" result="blur" />
                   <feMerge>
                     <feMergeNode in="blur" />
                     <feMergeNode in="SourceGraphic" />
                   </feMerge>
                 </filter>
-                <filter id="dot-glow" x="-80%" y="-80%" width="260%" height="260%">
-                  <feGaussianBlur stdDeviation="4" result="blur" />
+                <filter id="dot-glow" x="-100%" y="-100%" width="300%" height="300%">
+                  <feGaussianBlur stdDeviation="4.5" result="blur" />
                   <feMerge>
                     <feMergeNode in="blur" />
                     <feMergeNode in="SourceGraphic" />
                   </feMerge>
                 </filter>
+                <radialGradient id="dial-inner-sheen" cx="50%" cy="22%" r="72%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.045)" />
+                  <stop offset="65%" stop-color="rgba(12,15,22,0.18)" />
+                  <stop offset="100%" stop-color="rgba(0,0,0,0.42)" />
+                </radialGradient>
               </defs>
 
-              <!-- Canale incassato con bordi hairline 1px per staccare nettamente il nero puro -->
-              <circle cx="160" cy="160" r="137.5" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-              <circle cx="160" cy="160" r="126.5" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+              <!-- Corona di precisione da 60 tacche millimetriche (popolata via JS) -->
+              <g id="dial-ticks"></g>
+
+              <!-- Disco interno scolpito -->
+              <circle cx="160" cy="160" r="124" fill="url(#dial-inner-sheen)" />
+
+              <!-- Canale incassato con bordi hairline per staccare nettamente il nero puro -->
+              <circle cx="160" cy="160" r="138" fill="none" stroke="rgba(255,255,255,0.075)" stroke-width="1" />
+              <circle cx="160" cy="160" r="126" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
 
               <!-- Layer 1: Arco rimanente nel colore attivo della fase -->
               <circle id="progress-base" cx="160" cy="160" r="132" fill="none" stroke="var(--accent)" stroke-width="10" filter="url(#ring-glow)" />
 
               <!-- Layer 2: Arco già percorso che diventa nero puro (#000000) in senso orario da ore 12 -->
-              <circle id="progress-swept" cx="160" cy="160" r="132" fill="none" stroke="#000000" stroke-width="11" stroke-dasharray="829.38" stroke-dashoffset="829.38" transform="rotate(-90 160 160)" />
+              <circle id="progress-swept" cx="160" cy="160" r="132" fill="none" stroke="#000000" stroke-width="11.2" stroke-dasharray="829.38" stroke-dashoffset="829.38" transform="rotate(-90 160 160)" />
 
               <!-- Layer 3: Pallino luminoso di testa (alone colorato + nucleo bianco) -->
               <g id="progress-head" transform="translate(160, 28)">
-                <circle id="progress-head-halo" cx="0" cy="0" r="7" fill="var(--accent)" filter="url(#dot-glow)" />
-                <circle cx="0" cy="0" r="3.6" fill="#FFFFFF" />
+                <circle id="progress-head-halo" cx="0" cy="0" r="8" fill="var(--accent)" filter="url(#dot-glow)" />
+                <circle cx="0" cy="0" r="3.8" fill="#FFFFFF" />
               </g>
             </svg>
 
-            <!-- Centro: Fase + Tempo residuo stile Apple + Task attiva -->
-            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-              <span id="phase-badge" class="text-[11px] font-semibold uppercase tracking-[0.18em] mb-2.5 px-2.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">
+            <!-- Centro: Fase + Tempo residuo stile Apple + ETA + Materia/Nota attiva -->
+            <div class="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6">
+              <span id="phase-badge" class="text-[11px] font-semibold uppercase tracking-[0.2em] mb-2.5 px-3 py-0.5 rounded-full border border-white/[0.08]" style="background: var(--accent-soft); color: var(--accent);">
                 Focus
               </span>
-              <div id="time-display" class="apple-timer-font text-[3.75rem] sm:text-[4.75rem] leading-none select-none">
+              <div id="time-display" class="apple-timer-font timer-metallic text-[3.85rem] sm:text-[4.85rem] leading-none select-none">
                 50<span class="timer-colon">:</span>00
               </div>
-              <div id="active-task-label" class="mt-3 text-xs text-[#8B949E] max-w-[210px] truncate">
-                Nessuna task selezionata
+              <div id="eta-pill" class="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-mono text-[#9AA5B8] px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
+                <span class="w-1.5 h-1.5 rounded-full opacity-75" style="background-color: var(--accent);"></span>
+                <span id="eta-text">Fine ~ --:--</span>
+              </div>
+              <div id="active-task-label" class="mt-2.5 inline-flex items-center justify-center gap-1.5 text-xs text-[#C7D1E0] max-w-[225px] truncate">
+                <span id="active-subject-dot" class="w-2 h-2 rounded-full shrink-0" style="background-color: #3B82F6;"></span>
+                <span id="active-subject-text" class="truncate">Analisi</span>
               </div>
             </div>
           </div>
 
           <!-- Indicatori visivi dei cicli fino alla pausa lunga -->
-          <div id="cycle-dots-wrap" class="flex items-center gap-2.5 mb-7" title="Cicli completati verso la pausa lunga">
+          <div id="cycle-dots-wrap" class="flex items-center gap-2.5 mb-7 px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.06]" title="Cicli completati verso la pausa lunga">
             <div id="cycle-dots" class="flex items-center gap-2"></div>
-            <span id="cycle-counter-text" class="text-[11px] font-mono text-[#8B949E] ml-1">0/2 cicli</span>
+            <span id="cycle-counter-text" class="text-[11px] font-mono text-[#8B96A8] ml-1">0/2 cicli</span>
           </div>
 
           <!-- Controlli Principali -->
           <div id="timer-controls" class="flex flex-wrap items-center justify-center gap-3 w-full">
-            <button type="button" onclick="resetTimer()" title="Reset (Tasto R)" aria-label="Resetta timer" class="w-11 h-11 rounded-2xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-[#8B949E] hover:text-[#E6EDF3] flex items-center justify-center transition">
+            <button type="button" onclick="resetTimer()" title="Reset (Tasto R)" aria-label="Resetta timer" class="btn-lab w-11 h-11 rounded-2xl text-[#9AA5B8] flex items-center justify-center">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                 <path d="M3 3v5h5" />
               </svg>
             </button>
 
-            <button id="start-btn" type="button" onclick="toggleTimer()" class="h-12 px-9 rounded-2xl font-semibold text-sm text-white flex items-center gap-2.5 shadow-lg transition transform active:scale-[0.98]" style="background-color: var(--accent); box-shadow: 0 8px 24px -6px var(--accent-glow);">
+            <button id="start-btn" type="button" onclick="toggleTimer()" class="btn-primary-glow h-12 px-10 rounded-2xl font-semibold text-sm text-white flex items-center gap-2.5">
               <svg id="icon-play" class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
               <svg id="icon-pause" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
               <span id="start-label">Inizia</span>
             </button>
 
-            <button type="button" onclick="addFiveMinutes()" title="Modalità Flow: aggiungi 5 minuti (Tasto +)" class="h-11 px-3.5 rounded-2xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-mono font-semibold text-[#E6EDF3] flex items-center gap-1 transition">
+            <button type="button" onclick="addFiveMinutes()" title="Modalità Flow: aggiungi 5 minuti (Tasto +)" class="btn-lab h-11 px-4 rounded-2xl text-xs font-mono font-semibold text-[#E6EDF3] flex items-center gap-1">
               <span>+5m</span>
             </button>
 
-            <button type="button" onclick="skipPhase()" title="Passa alla fase successiva" aria-label="Passa alla fase successiva" class="w-11 h-11 rounded-2xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-[#8B949E] hover:text-[#E6EDF3] flex items-center justify-center transition">
+            <button type="button" onclick="skipPhase()" title="Passa alla fase successiva" aria-label="Passa alla fase successiva" class="btn-lab w-11 h-11 rounded-2xl text-[#9AA5B8] flex items-center justify-center">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="5 4 15 12 5 20 5 4"></polygon>
                 <line x1="19" y1="5" x2="19" y2="19"></line>
@@ -777,27 +1126,29 @@
           </div>
 
           <!-- Legenda scorciatoie da tastiera -->
-          <div class="zen-hide mt-7 pt-5 border-t border-white/[0.06] w-full flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-[#8B949E]">
-            <span><kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] font-mono text-[#E6EDF3]">Spazio</kbd> Start/Pausa</span>
-            <span><kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] font-mono text-[#E6EDF3]">R</kbd> Reset</span>
-            <span><kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] font-mono text-[#E6EDF3]">+</kbd> +5 min</span>
-            <span><kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] font-mono text-[#E6EDF3]">Z</kbd> Zen</span>
+          <div class="zen-hide mt-7 pt-5 border-t border-white/[0.06] w-full flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-[#8B96A8]">
+            <span><kbd class="px-1.5 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] font-mono text-[#E6EDF3]">Spazio</kbd> Start/Pausa</span>
+            <span><kbd class="px-1.5 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] font-mono text-[#E6EDF3]">R</kbd> Reset</span>
+            <span><kbd class="px-1.5 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] font-mono text-[#E6EDF3]">+</kbd> +5 min</span>
+            <span><kbd class="px-1.5 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] font-mono text-[#E6EDF3]">Z</kbd> Zen</span>
           </div>
         </div>
 
-        <!-- COLONNA DESTRA: AUTOMAZIONI, SUONI & TASK/MATERIE -->
+        <!-- COLONNA DESTRA: AUTOMAZIONI & MATERIA ATTIVA (1-CLICK) + TASK OPZIONALI -->
         <div class="zen-hide lg:col-span-5 flex flex-col gap-6">
 
-          <!-- Card Automazioni & Notifiche (con Switch stile Apple dinamici) -->
-          <div class="lab-card rounded-3xl p-5">
-            <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-[#8B949E] mb-4">Automazioni & Avvisi</h2>
+          <!-- Card 1: Automazioni & Notifiche -->
+          <div class="lab-card rounded-3xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8B96A8]">Automazioni & Avvisi</h2>
+              <span class="text-[10px] font-mono text-[#8B96A8]/75">SYNC PHASE</span>
+            </div>
 
             <div class="space-y-3.5">
-              <!-- Auto-avvio pausa -->
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <div class="text-sm font-medium text-[#E6EDF3]">Auto-avvio pausa</div>
-                  <div class="text-[11px] text-[#8B949E]">Avvia subito la pausa a fine focus</div>
+                  <div class="text-sm font-medium text-[#ECF1F8]">Auto-avvio pausa</div>
+                  <div class="text-[11px] text-[#8B96A8]">Avvia subito la pausa a fine focus</div>
                 </div>
                 <label class="apple-switch">
                   <input id="toggle-auto-break" type="checkbox" onchange="updateSettings()" aria-label="Auto-avvio pausa" />
@@ -805,11 +1156,10 @@
                 </label>
               </div>
 
-              <!-- Auto-avvio focus -->
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <div class="text-sm font-medium text-[#E6EDF3]">Auto-avvio focus</div>
-                  <div class="text-[11px] text-[#8B949E]">Riparte automaticamente a fine pausa</div>
+                  <div class="text-sm font-medium text-[#ECF1F8]">Auto-avvio focus</div>
+                  <div class="text-[11px] text-[#8B96A8]">Riparte automaticamente a fine pausa</div>
                 </div>
                 <label class="apple-switch">
                   <input id="toggle-auto-focus" type="checkbox" onchange="updateSettings()" aria-label="Auto-avvio focus" />
@@ -817,16 +1167,15 @@
                 </label>
               </div>
 
-              <div class="h-px bg-white/[0.06] my-1"></div>
+              <div class="h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent my-1"></div>
 
-              <!-- Doppio Beep -->
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <div class="text-sm font-medium text-[#E6EDF3]">Suono doppio beep</div>
-                  <div class="text-[11px] text-[#8B949E]">Avviso acustico pulito a fine fase</div>
+                  <div class="text-sm font-medium text-[#ECF1F8]">Suono doppio beep</div>
+                  <div class="text-[11px] text-[#8B96A8]">Avviso acustico pulito a fine fase</div>
                 </div>
                 <div class="flex items-center gap-2">
-                  <button type="button" onclick="playDoubleBeep()" title="Prova suono" class="px-2 py-1 rounded-lg bg-[#0F1115] border border-white/[0.08] text-[11px] text-[#8B949E] hover:text-[#E6EDF3] transition">
+                  <button type="button" onclick="playDoubleBeep()" title="Prova suono" class="btn-lab px-2.5 py-1 rounded-lg text-[11px] text-[#9AA5B8]">
                     Test
                   </button>
                   <label class="apple-switch">
@@ -836,54 +1185,80 @@
                 </div>
               </div>
 
-              <!-- Notifiche Desktop -->
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <div class="text-sm font-medium text-[#E6EDF3]">Notifiche desktop</div>
-                  <div id="notif-status-text" class="text-[11px] text-[#8B949E]">Avviso quando lavori su altre finestre</div>
+                  <div class="text-sm font-medium text-[#ECF1F8]">Notifiche desktop</div>
+                  <div id="notif-status-text" class="text-[11px] text-[#8B96A8]">Avviso quando lavori su altre finestre</div>
                 </div>
-                <button id="notif-btn" type="button" onclick="requestNotificationPermission()" class="px-3 py-1.5 rounded-lg bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-medium text-[#E6EDF3] transition">
+                <button id="notif-btn" type="button" onclick="requestNotificationPermission()" class="btn-lab px-3 py-1.5 rounded-xl text-xs font-medium text-[#ECF1F8]">
                   Attiva
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Card Task & Materie -->
-          <div class="lab-card rounded-3xl p-5 flex flex-col">
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-[#8B949E]">Task & Materie</h2>
-              <button type="button" onclick="clearCompletedTasks()" class="text-[11px] text-[#8B949E] hover:text-[#E6EDF3] transition">
-                Pulisci completate
-              </button>
+          <!-- Card 2: Materia & Focus (1-click + Task opzionali) -->
+          <div class="lab-card rounded-3xl p-5 sm:p-6 flex flex-col">
+            <div class="flex items-center justify-between mb-3.5">
+              <h2 class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8B96A8]">Materia & Focus</h2>
+              <span class="text-[10px] font-mono text-[#8B96A8]/80">1-CLICK TRACK</span>
             </div>
 
-            <!-- Form aggiunta nuova task -->
-            <form onsubmit="addTask(event)" class="space-y-2.5 mb-4">
-              <input id="task-title-input" type="text" placeholder="Es. Esercizi integrali doppi..." required class="w-full bg-[#0F1115] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#E6EDF3] placeholder-[#8B949E]/70 focus:outline-none focus:border-blue-500" />
-              <div class="flex items-center gap-2">
-                <select id="task-subject-select" aria-label="Materia" class="flex-1 bg-[#0F1115] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-[#E6EDF3] focus:outline-none focus:border-blue-500"></select>
-                <div class="flex items-center bg-[#0F1115] border border-white/[0.08] rounded-xl px-2.5 py-1.5" title="Cicli stimati">
-                  <span class="text-[11px] text-[#8B949E] mr-1.5">Cicli</span>
-                  <input id="task-est-input" type="number" min="1" max="20" value="2" aria-label="Cicli stimati" class="w-10 bg-transparent text-xs font-mono text-center text-[#E6EDF3] focus:outline-none" />
-                </div>
-                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white transition shrink-0" style="background-color: var(--accent);">
-                  + Aggiungi
-                </button>
-              </div>
-            </form>
+            <!-- Chips 1-click Materia attiva -->
+            <div id="subject-chips" class="flex flex-wrap gap-2 mb-3.5"></div>
 
             <!-- Aggiunta rapida nuova materia -->
-            <div class="mb-4 flex items-center gap-2">
-              <input id="new-subject-name" type="text" placeholder="Nuova materia (es. Meccanica)..." onkeydown="if (event.key === 'Enter') { event.preventDefault(); addSubject(); }" class="flex-1 bg-[#0F1115]/70 border border-white/[0.06] rounded-lg px-2.5 py-1.5 text-xs text-[#E6EDF3] placeholder-[#8B949E]/60 focus:outline-none focus:border-blue-500" />
-              <input id="new-subject-color" type="color" value="#8B5CF6" title="Colore materia" aria-label="Colore materia" class="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer" />
-              <button type="button" onclick="addSubject()" class="px-2.5 py-1.5 rounded-lg bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-[11px] text-[#E6EDF3] transition">
-                + Materia
+            <div class="flex items-center gap-2 mb-3.5">
+              <input id="new-subject-name" type="text" maxlength="24" placeholder="+ Nuova materia (es. Meccanica)..." onkeydown="if (event.key === 'Enter') { event.preventDefault(); addSubject(); }" class="lab-input flex-1 rounded-xl px-3 py-1.5 text-xs text-[#ECF1F8] placeholder-[#8B96A8]/60" />
+              <input id="new-subject-color" type="color" value="#8B5CF6" title="Colore materia" aria-label="Colore materia" class="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer shrink-0" />
+              <button type="button" onclick="addSubject()" title="Aggiungi materia" aria-label="Aggiungi materia" class="btn-lab px-3 py-1.5 rounded-xl text-xs font-semibold text-[#ECF1F8] shrink-0">
+                +
               </button>
             </div>
 
-            <!-- Lista Task -->
-            <div id="task-list" class="space-y-2 max-h-[320px] overflow-y-auto pr-1"></div>
+            <!-- Nota rapida opzionale per la sessione -->
+            <div class="mb-4">
+              <input id="quick-note-input" type="text" maxlength="60" placeholder="Argomento / nota sessione (opzionale)..." oninput="updateQuickNote()" class="lab-input w-full rounded-xl px-3.5 py-2 text-xs text-[#ECF1F8] placeholder-[#8B96A8]/55" />
+            </div>
+
+            <!-- Divisore + Accordion collassabile Lista Task (opzionale) -->
+            <div class="border-t border-white/[0.07] pt-3.5">
+              <button type="button" onclick="toggleTaskDrawer()" class="w-full flex items-center justify-between text-left group py-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-medium text-[#9AA5B8] group-hover:text-[#ECF1F8] transition">Lista Task (opzionale)</span>
+                  <span id="task-open-badge" class="hidden text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-white/[0.06] text-[#9AA5B8]">0</span>
+                </div>
+                <svg id="task-drawer-chevron" class="w-4 h-4 text-[#8B96A8] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+
+              <!-- Drawer Task (chiuso di default) -->
+              <div id="task-drawer-body" class="hidden mt-3.5 space-y-3">
+                <form onsubmit="addTask(event)" class="space-y-2">
+                  <input id="task-title-input" type="text" placeholder="Es. Esercizi integrali doppi..." required class="lab-input w-full rounded-xl px-3.5 py-2 text-xs text-[#ECF1F8] placeholder-[#8B96A8]/65" />
+                  <div class="flex items-center gap-2">
+                    <select id="task-subject-select" aria-label="Materia task" class="lab-input flex-1 rounded-xl px-2.5 py-1.5 text-xs text-[#ECF1F8]"></select>
+                    <div class="lab-input flex items-center rounded-xl px-2 py-1" title="Cicli stimati">
+                      <span class="text-[11px] text-[#8B96A8] mr-1">Cicli</span>
+                      <input id="task-est-input" type="number" min="1" max="20" value="2" aria-label="Cicli stimati" class="w-9 bg-transparent text-xs font-mono text-center text-[#ECF1F8] focus:outline-none" />
+                    </div>
+                    <button type="submit" class="btn-primary-glow px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white shrink-0">
+                      + Task
+                    </button>
+                  </div>
+                </form>
+
+                <div class="flex items-center justify-between text-[11px] text-[#8B96A8]">
+                  <span>Clicca una task per collegarla al timer</span>
+                  <button type="button" onclick="clearCompletedTasks()" class="hover:text-[#ECF1F8] transition">
+                    Pulisci completate
+                  </button>
+                </div>
+
+                <div id="task-list" class="space-y-2 max-h-[250px] overflow-y-auto pr-1"></div>
+              </div>
+            </div>
           </div>
 
         </div>
@@ -895,59 +1270,75 @@
       <!-- KPI Principali -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="lab-card rounded-2xl p-4 sm:p-5">
-          <div class="text-[11px] uppercase tracking-wider text-[#8B949E]">Studio Oggi</div>
-          <div id="stat-today-time" class="mt-1.5 text-2xl sm:text-3xl font-mono font-semibold text-[#F5F5F7]">0m</div>
-          <div id="stat-today-cycles" class="mt-1 text-xs text-[#8B949E]">0 cicli completati</div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-wider text-[#8B96A8]">Studio Oggi</span>
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center border border-white/[0.08]" style="background: var(--accent-soft); color: var(--accent);">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            </span>
+          </div>
+          <div id="stat-today-time" class="mt-2 text-2xl sm:text-3xl font-mono font-semibold text-[#F5F5F7]">0m</div>
+          <div id="stat-today-cycles" class="mt-1 text-xs text-[#8B96A8]">0 cicli completati</div>
         </div>
 
         <div class="lab-card rounded-2xl p-4 sm:p-5">
-          <div class="text-[11px] uppercase tracking-wider text-[#8B949E]">Streak Attuale</div>
-          <div id="stat-streak" class="mt-1.5 text-2xl sm:text-3xl font-mono font-semibold text-[#F5F5F7]">0g</div>
-          <div class="mt-1 text-xs text-[#8B949E]">Giorni consecutivi</div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-wider text-[#8B96A8]">Streak Attuale</span>
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center border border-white/[0.08] bg-amber-500/15 text-amber-400">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </span>
+          </div>
+          <div id="stat-streak" class="mt-2 text-2xl sm:text-3xl font-mono font-semibold text-[#F5F5F7]">0g</div>
+          <div class="mt-1 text-xs text-[#8B96A8]">Giorni consecutivi</div>
         </div>
 
         <div class="lab-card rounded-2xl p-4 sm:p-5">
-          <div class="text-[11px] uppercase tracking-wider text-[#8B949E]">Totale Mese</div>
-          <div id="stat-month-time" class="mt-1.5 text-2xl sm:text-3xl font-mono font-semibold text-[#F5F5F7]">0h 0m</div>
-          <div id="stat-month-days" class="mt-1 text-xs text-[#8B949E]">0 giorni attivi</div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-wider text-[#8B96A8]">Totale Mese</span>
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center border border-white/[0.08] bg-emerald-500/15 text-emerald-400">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+          </div>
+          <div id="stat-month-time" class="mt-2 text-2xl sm:text-3xl font-mono font-semibold text-[#F5F5F7]">0h 0m</div>
+          <div id="stat-month-days" class="mt-1 text-xs text-[#8B96A8]">0 giorni attivi</div>
         </div>
 
         <div class="lab-card rounded-2xl p-4 sm:p-5">
-          <div class="text-[11px] uppercase tracking-wider text-[#8B949E]">Totale Storico</div>
-          <div id="stat-all-time" class="mt-1.5 text-2xl sm:text-3xl font-mono font-semibold text-[#F5F5F7]">0h 0m</div>
-          <div id="stat-all-cycles" class="mt-1 text-xs text-[#8B949E]">0 cicli totali</div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-wider text-[#8B96A8]">Totale Storico</span>
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center border border-white/[0.08] bg-violet-500/15 text-violet-400">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </span>
+          </div>
+          <div id="stat-all-time" class="mt-2 text-2xl sm:text-3xl font-mono font-semibold text-[#F5F5F7]">0h 0m</div>
+          <div id="stat-all-cycles" class="mt-1 text-xs text-[#8B96A8]">0 cicli totali</div>
         </div>
       </div>
 
       <!-- Griglia Calendario Mensile + Dettaglio Giorno -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Calendario Mensile -->
         <div class="lg:col-span-7 lab-card rounded-3xl p-5 sm:p-6">
           <div class="flex items-center justify-between mb-5">
             <div>
               <h2 id="calendar-month-title" class="text-base sm:text-lg font-semibold text-[#F5F5F7] capitalize">Mese Anno</h2>
-              <p class="text-xs text-[#8B949E] mt-0.5">Pallino pieno = almeno 1 ciclo · Clicca un giorno per i dettagli</p>
+              <p class="text-xs text-[#8B96A8] mt-0.5">Pallino pieno = almeno 1 ciclo · Clicca un giorno per i dettagli</p>
             </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="changeCalendarMonth(-1)" aria-label="Mese precedente" class="w-8 h-8 rounded-lg bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] flex items-center justify-center text-[#E6EDF3] transition">‹</button>
-              <button type="button" onclick="goToCalendarToday()" class="px-2.5 h-8 rounded-lg bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs text-[#E6EDF3] transition">Oggi</button>
-              <button type="button" onclick="changeCalendarMonth(1)" aria-label="Mese successivo" class="w-8 h-8 rounded-lg bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] flex items-center justify-center text-[#E6EDF3] transition">›</button>
+              <button type="button" onclick="changeCalendarMonth(-1)" aria-label="Mese precedente" class="btn-lab w-8 h-8 rounded-lg flex items-center justify-center text-[#ECF1F8]">‹</button>
+              <button type="button" onclick="goToCalendarToday()" class="btn-lab px-2.5 h-8 rounded-lg text-xs text-[#ECF1F8]">Oggi</button>
+              <button type="button" onclick="changeCalendarMonth(1)" aria-label="Mese successivo" class="btn-lab w-8 h-8 rounded-lg flex items-center justify-center text-[#ECF1F8]">›</button>
             </div>
           </div>
 
-          <!-- Intestazione giorni (Lunedì - Domenica) -->
-          <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-medium text-[#8B949E] mb-2">
+          <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-medium text-[#8B96A8] mb-2">
             <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div>
           </div>
 
-          <!-- Celle Calendario -->
           <div id="calendar-grid" class="grid grid-cols-7 gap-2"></div>
 
-          <!-- Legenda -->
-          <div class="mt-5 pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-xs text-[#8B949E]">
+          <div class="mt-5 pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-xs text-[#8B96A8]">
             <div class="flex items-center gap-4">
               <span class="flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent);"></span>
+                <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent); box-shadow: 0 0 8px var(--accent-glow);"></span>
                 Almeno 1 ciclo
               </span>
               <span class="flex items-center gap-1.5">
@@ -955,34 +1346,31 @@
                 Nessun ciclo
               </span>
             </div>
-            <button type="button" onclick="copyDailySummary()" class="text-xs font-medium text-[#E6EDF3] hover:underline">
+            <button type="button" onclick="copyDailySummary()" class="text-xs font-medium text-[#ECF1F8] hover:underline underline-offset-4">
               Copia riepilogo giorno selezionato
             </button>
           </div>
         </div>
 
-        <!-- Dettaglio Giorno Selezionato -->
         <div class="lg:col-span-5 lab-card rounded-3xl p-5 sm:p-6">
           <div class="flex items-center justify-between mb-4">
             <div>
-              <span class="text-[11px] uppercase tracking-wider text-[#8B949E]">Dettaglio giorno</span>
+              <span class="text-[11px] uppercase tracking-wider text-[#8B96A8]">Dettaglio giorno</span>
               <h3 id="day-detail-title" class="text-base font-semibold text-[#F5F5F7] capitalize mt-0.5">—</h3>
             </div>
             <div class="text-right">
               <div id="day-detail-total" class="text-lg font-mono font-semibold text-[#F5F5F7]">0m</div>
-              <div id="day-detail-cycles" class="text-[11px] text-[#8B949E]">0 cicli</div>
+              <div id="day-detail-cycles" class="text-[11px] text-[#8B96A8]">0 cicli</div>
             </div>
           </div>
 
-          <!-- Suddivisione per Materia -->
           <div class="mb-5">
-            <div class="text-xs font-medium text-[#8B949E] mb-2.5">Per materia</div>
+            <div class="text-xs font-medium text-[#8B96A8] mb-2.5">Per materia</div>
             <div id="day-subject-breakdown" class="space-y-2.5"></div>
           </div>
 
-          <!-- Registro sessioni -->
           <div>
-            <div class="text-xs font-medium text-[#8B949E] mb-2.5">Sessioni completate</div>
+            <div class="text-xs font-medium text-[#8B96A8] mb-2.5">Sessioni completate</div>
             <div id="day-session-log" class="space-y-2 max-h-[240px] overflow-y-auto pr-1"></div>
           </div>
         </div>
@@ -991,14 +1379,14 @@
       <!-- Gestione Backup & Dati Locali -->
       <div class="lab-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div class="text-sm font-medium text-[#E6EDF3]">Archivio locale (localStorage)</div>
-          <div class="text-xs text-[#8B949E]">I tuoi dati restano privati su questo browser. Esporta un backup JSON quando vuoi.</div>
+          <div class="text-sm font-medium text-[#ECF1F8]">Archivio locale (localStorage)</div>
+          <div class="text-xs text-[#8B96A8]">I tuoi dati restano privati su questo browser. Esporta un backup JSON quando vuoi.</div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="exportData()" class="px-3.5 py-2 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-medium text-[#E6EDF3] transition">
+          <button type="button" onclick="exportData()" class="btn-lab px-3.5 py-2 rounded-xl text-xs font-medium text-[#ECF1F8]">
             Esporta JSON
           </button>
-          <label class="px-3.5 py-2 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-medium text-[#E6EDF3] cursor-pointer transition">
+          <label class="btn-lab px-3.5 py-2 rounded-xl text-xs font-medium text-[#ECF1F8] cursor-pointer">
             Importa JSON
             <input type="file" accept="application/json" onchange="importData(event)" class="hidden" />
           </label>
@@ -1015,67 +1403,63 @@
 
         <!-- Profilo & Gestione Classe -->
         <div class="lg:col-span-4 space-y-5">
-          <!-- Profilo Studente -->
           <div class="lab-card rounded-3xl p-5">
-            <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-[#8B949E] mb-3">Il tuo profilo</h2>
-            <label for="nickname-input" class="block text-xs text-[#8B949E] mb-1.5">Nickname in classifica</label>
+            <h2 class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8B96A8] mb-3">Il tuo profilo</h2>
+            <label for="nickname-input" class="block text-xs text-[#8B96A8] mb-1.5">Nickname in classifica</label>
             <div class="flex gap-2">
-              <input id="nickname-input" type="text" maxlength="20" placeholder="Es. Marco" onkeydown="if (event.key === 'Enter') { event.preventDefault(); saveNickname(); }" class="flex-1 bg-[#0F1115] border border-white/[0.08] rounded-xl px-3 py-2 text-sm text-[#E6EDF3] focus:outline-none focus:border-blue-500" />
-              <button type="button" onclick="saveNickname()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white transition" style="background-color: var(--accent);">
+              <input id="nickname-input" type="text" maxlength="20" placeholder="Es. Marco" onkeydown="if (event.key === 'Enter') { event.preventDefault(); saveNickname(); }" class="lab-input flex-1 rounded-xl px-3 py-2 text-sm text-[#ECF1F8]" />
+              <button type="button" onclick="saveNickname()" class="btn-primary-glow px-3.5 py-2 rounded-xl text-xs font-semibold text-white">
                 Salva
               </button>
             </div>
-            <p class="mt-2.5 text-[11px] text-[#8B949E]">
-              Quando il timer è in Focus, i compagni vedono solo <span class="text-[#E6EDF3] font-medium">In Focus</span> con la spia ON AIR (mai la materia).
+            <p class="mt-2.5 text-[11px] text-[#8B96A8]">
+              Quando il timer è in Focus, i compagni vedono solo <span class="text-[#ECF1F8] font-medium">In Focus</span> con la spia ON AIR (mai la materia).
             </p>
           </div>
 
-          <!-- Crea / Unisciti alla Classe -->
           <div class="lab-card rounded-3xl p-5">
-            <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-[#8B949E] mb-3">Classe di studio</h2>
+            <h2 class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8B96A8] mb-3">Classe di studio</h2>
 
-            <!-- Vista quando NON si è in una classe -->
             <div id="class-join-box" class="space-y-4">
               <div>
-                <label for="create-class-name" class="block text-xs text-[#8B949E] mb-1.5">Crea una nuova classe</label>
+                <label for="create-class-name" class="block text-xs text-[#8B96A8] mb-1.5">Crea una nuova classe</label>
                 <div class="flex gap-2">
-                  <input id="create-class-name" type="text" maxlength="28" placeholder="Es. Ingegneria Squad" onkeydown="if (event.key === 'Enter') { event.preventDefault(); createClassroom(); }" class="flex-1 bg-[#0F1115] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-[#E6EDF3] focus:outline-none focus:border-blue-500" />
-                  <button type="button" onclick="createClassroom()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white shrink-0 transition" style="background-color: var(--accent);">
+                  <input id="create-class-name" type="text" maxlength="28" placeholder="Es. Ingegneria Squad" onkeydown="if (event.key === 'Enter') { event.preventDefault(); createClassroom(); }" class="lab-input flex-1 rounded-xl px-3 py-2 text-xs text-[#ECF1F8]" />
+                  <button type="button" onclick="createClassroom()" class="btn-primary-glow px-3.5 py-2 rounded-xl text-xs font-semibold text-white shrink-0">
                     Crea
                   </button>
                 </div>
               </div>
 
-              <div class="flex items-center gap-2 text-[11px] text-[#8B949E]">
-                <div class="flex-1 h-px bg-white/[0.07]"></div>
+              <div class="flex items-center gap-2 text-[11px] text-[#8B96A8]">
+                <div class="flex-1 h-px bg-white/[0.08]"></div>
                 <span>oppure</span>
-                <div class="flex-1 h-px bg-white/[0.07]"></div>
+                <div class="flex-1 h-px bg-white/[0.08]"></div>
               </div>
 
               <div>
-                <label for="join-class-code" class="block text-xs text-[#8B949E] mb-1.5">Unisciti con codice o link</label>
+                <label for="join-class-code" class="block text-xs text-[#8B96A8] mb-1.5">Unisciti con codice o link</label>
                 <div class="flex gap-2">
-                  <input id="join-class-code" type="text" placeholder="KRN-4821" onkeydown="if (event.key === 'Enter') { event.preventDefault(); joinClassroom(); }" class="flex-1 bg-[#0F1115] border border-white/[0.08] rounded-xl px-3 py-2 text-xs font-mono uppercase text-[#E6EDF3] focus:outline-none focus:border-blue-500" />
-                  <button type="button" onclick="joinClassroom()" class="px-3.5 py-2 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.1] text-xs font-medium text-[#E6EDF3] shrink-0 transition">
+                  <input id="join-class-code" type="text" placeholder="KRN-4821" onkeydown="if (event.key === 'Enter') { event.preventDefault(); joinClassroom(); }" class="lab-input flex-1 rounded-xl px-3 py-2 text-xs font-mono uppercase text-[#ECF1F8]" />
+                  <button type="button" onclick="joinClassroom()" class="btn-lab px-3.5 py-2 rounded-xl text-xs font-medium text-[#ECF1F8] shrink-0">
                     Entra
                   </button>
                 </div>
               </div>
             </div>
 
-            <!-- Vista quando SI È in una classe -->
             <div id="class-active-box" class="hidden space-y-4">
-              <div class="p-3.5 rounded-2xl bg-[#0F1115] border border-white/[0.07]">
+              <div class="inset-well p-3.5 rounded-2xl">
                 <div class="flex items-center justify-between gap-2">
                   <div>
                     <div id="active-class-name" class="text-sm font-semibold text-[#F5F5F7]">Classe</div>
-                    <div class="text-xs font-mono text-[#8B949E] mt-0.5">Codice: <span id="active-class-code" class="text-[#E6EDF3]">KRN-0000</span></div>
+                    <div class="text-xs font-mono text-[#8B96A8] mt-0.5">Codice: <span id="active-class-code" class="text-[#ECF1F8]">KRN-0000</span></div>
                   </div>
-                  <span id="sync-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.06] text-[#8B949E]">Locale</span>
+                  <span id="sync-badge" class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08] text-[#9AA5B8]">Locale</span>
                 </div>
               </div>
 
-              <button type="button" onclick="copyInviteLink()" class="w-full py-2.5 rounded-xl text-xs font-semibold text-white flex items-center justify-center gap-2 transition" style="background-color: var(--accent);">
+              <button type="button" onclick="copyInviteLink()" class="btn-primary-glow w-full py-2.5 rounded-xl text-xs font-semibold text-white flex items-center justify-center gap-2">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                   <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
@@ -1084,7 +1468,7 @@
               </button>
 
               <div class="flex items-center justify-between pt-2 border-t border-white/[0.06]">
-                <label id="demo-peers-wrap" class="flex items-center gap-2 text-xs text-[#8B949E] cursor-pointer">
+                <label id="demo-peers-wrap" class="flex items-center gap-2 text-xs text-[#8B96A8] cursor-pointer">
                   <input id="toggle-demo-peers" type="checkbox" onchange="toggleDemoPeers()" class="rounded bg-[#0F1115] border-white/20" />
                   <span>Mostra anteprima compagni</span>
                 </label>
@@ -1093,9 +1477,8 @@
             </div>
           </div>
 
-          <!-- Nota costo zero Firebase -->
-          <div class="rounded-2xl border border-white/[0.06] bg-[#181B22]/60 p-4 text-[11px] text-[#8B949E] leading-relaxed">
-            <strong class="text-[#E6EDF3]">Sincronizzazione Cloud attiva (0 €):</strong> collegata a Firebase Spark (<code class="font-mono text-[#E6EDF3]">kronostem-22</code>). Crea una classe e condividi il link con i tuoi amici per la classifica live.
+          <div class="rounded-2xl border border-white/[0.06] bg-[#141822]/70 p-4 text-[11px] text-[#8B96A8] leading-relaxed">
+            <strong class="text-[#ECF1F8]">Sincronizzazione Cloud attiva (0 €):</strong> collegata a Firebase Spark (<code class="font-mono text-[#ECF1F8]">kronostem-22</code>). Crea una classe e condividi il link con i tuoi amici per la classifica live.
           </div>
         </div>
 
@@ -1104,11 +1487,10 @@
           <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
               <h2 class="text-base sm:text-lg font-semibold text-[#F5F5F7]">Classifica Classe</h2>
-              <p class="text-xs text-[#8B949E] mt-0.5">Ordinata per minuti di studio effettivi</p>
+              <p class="text-xs text-[#8B96A8] mt-0.5">Ordinata per minuti di studio effettivi</p>
             </div>
 
-            <!-- Filtro Periodo -->
-            <div class="flex items-center bg-[#0F1115] p-1 rounded-xl border border-white/[0.07]">
+            <div class="inset-well flex items-center p-1 rounded-xl">
               <button type="button" onclick="setLeaderboardRange('today')" data-range="today" class="lb-range-btn px-3 py-1 rounded-lg text-xs font-medium transition">Oggi</button>
               <button type="button" onclick="setLeaderboardRange('week')" data-range="week" class="lb-range-btn px-3 py-1 rounded-lg text-xs font-medium transition">Settimana</button>
               <button type="button" onclick="setLeaderboardRange('month')" data-range="month" class="lb-range-btn px-3 py-1 rounded-lg text-xs font-medium transition">Mese</button>
@@ -1122,59 +1504,64 @@
   </main>
 
   <!-- FOOTER DISCRETO CON VERSIONE -->
-  <footer class="zen-hide max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-[#8B949E]">
+  <footer class="zen-hide relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-[#8B96A8]">
     <span>KronoSTEM · Dark Lab</span>
     <div class="flex items-center gap-3">
-      <button type="button" onclick="openPwaKitModal()" class="hover:text-[#E6EDF3] underline underline-offset-4 decoration-white/20 transition">
+      <button type="button" onclick="openPwaKitModal()" class="hover:text-[#ECF1F8] underline underline-offset-4 decoration-white/20 transition">
         Kit PWA & Cloud
       </button>
-      <span id="app-version-label" class="font-mono tabular-nums">v1.4.2</span>
+      <span id="app-version-label" class="font-mono tabular-nums">v1.5.1</span>
     </div>
   </footer>
 
   <!-- =========================================================
        MINI-TIMER RETTANGOLARE FALLBACK FLOTTANTE (DRAGGABLE)
+       - X a scomparsa nell'angolo alto destro
+       - Click su qualsiasi punto del box per tornare all'app
        ========================================================= -->
-  <div id="floating-mini-timer" class="hidden fixed bottom-5 right-5 z-50 w-[300px] h-[88px] rounded-2xl bg-[#0F1115]/95 backdrop-blur-md border border-white/[0.12] shadow-2xl overflow-hidden select-none flex flex-col justify-between">
-    <div id="mini-drag-handle" class="flex-1 px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-move">
+  <div id="floating-mini-timer" title="Clicca per tornare al Timer · Trascina per spostare" class="hidden fixed bottom-5 right-5 z-50 w-[304px] h-[90px] rounded-2xl overflow-hidden select-none flex flex-col justify-between">
+    <div id="mini-close-zone">
+      <button id="mini-close-btn" type="button" onclick="closeFloatingMiniTimer(event)" title="Chiudi Mini-Timer" aria-label="Chiudi Mini-Timer">✕</button>
+    </div>
+
+    <div id="mini-drag-handle" class="relative z-10 flex-1 px-4 py-2.5 flex items-center justify-between gap-2 cursor-pointer">
       <div class="flex flex-col justify-center min-w-0">
         <div class="flex items-center gap-1.5 mb-0.5">
-          <span id="mini-phase-badge" class="text-[10px] font-semibold uppercase tracking-[0.14em]" style="color: var(--accent);">FOCUS</span>
+          <span id="mini-phase-badge" class="text-[10px] font-semibold uppercase tracking-[0.16em]" style="color: var(--accent);">FOCUS</span>
           <span id="mini-live-dot" class="hidden on-air-dot" style="width: 6px; height: 6px;"></span>
         </div>
-        <div id="mini-time-display" class="apple-timer-font text-[34px] leading-none">50<span class="timer-colon">:</span>00</div>
+        <div id="mini-time-display" class="apple-timer-font timer-metallic text-[34px] leading-none">50<span class="timer-colon">:</span>00</div>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="mini-toggle-btn" type="button" onclick="toggleTimer()" title="Avvia/Pausa" aria-label="Avvia o metti in pausa" class="w-9 h-9 rounded-xl text-white flex items-center justify-center transition" style="background-color: var(--accent);">
+      <div class="flex items-center gap-1.5 shrink-0 pr-1">
+        <button id="mini-toggle-btn" type="button" onclick="event.stopPropagation(); toggleTimer();" title="Avvia/Pausa" aria-label="Avvia o metti in pausa" class="btn-primary-glow w-9 h-9 rounded-xl text-white flex items-center justify-center">
           <svg id="mini-icon-play" class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
           <svg id="mini-icon-pause" class="w-3.5 h-3.5 fill-current hidden" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
         </button>
-        <button type="button" onclick="addFiveMinutes()" title="Aggiungi 5 minuti" class="px-2.5 h-9 rounded-xl bg-[#181B22] border border-white/[0.1] text-[11px] font-mono font-semibold text-[#E6EDF3] hover:border-white/25 transition">
+        <button type="button" onclick="event.stopPropagation(); addFiveMinutes();" title="Aggiungi 5 minuti" class="btn-lab px-2.5 h-9 rounded-xl text-[11px] font-mono font-semibold text-[#ECF1F8]">
           +5m
         </button>
-        <button type="button" onclick="closeFloatingMiniTimer()" title="Chiudi mini-timer" aria-label="Chiudi mini-timer" class="w-6 h-9 flex items-center justify-center text-[#8B949E] hover:text-[#E6EDF3] text-xs">✕</button>
       </div>
     </div>
-    <!-- Barra di avanzamento orizzontale 5px su traccia nero puro -->
-    <div class="w-full h-[5px] bg-black">
-      <div id="mini-progress-bar" class="h-full transition-all duration-300 ease-linear" style="width: 100%; background-color: var(--accent);"></div>
+
+    <div class="relative z-10 w-full h-[5px] bg-black">
+      <div id="mini-progress-bar" class="h-full transition-all duration-300 ease-linear" style="width: 100%; background-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow);"></div>
     </div>
   </div>
 
   <!-- =========================================================
        MODALE CONFERMA RESET (ZERO alert/confirm NATIVI)
        ========================================================= -->
-  <div id="reset-modal" onclick="if (event.target === this) closeResetModal()" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="lab-card rounded-2xl max-w-sm w-full p-6 space-y-4">
+  <div id="reset-modal" onclick="if (event.target === this) closeResetModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="lab-card rounded-3xl max-w-sm w-full p-6 space-y-4">
       <h3 class="text-base font-semibold text-[#F5F5F7]">Azzerare tutti i dati?</h3>
-      <p class="text-xs text-[#8B949E] leading-relaxed">
+      <p class="text-xs text-[#8B96A8] leading-relaxed">
         Verranno rimossi definitivamente cronologia sessioni, calendario, task e impostazioni salvati su questo browser. Consigliamo di esportare prima un backup JSON.
       </p>
       <div class="flex items-center justify-end gap-2 pt-2">
-        <button type="button" onclick="closeResetModal()" class="px-3.5 py-2 rounded-xl bg-[#0F1115] border border-white/[0.08] text-xs font-medium text-[#E6EDF3] hover:bg-[#1F242E] transition">
+        <button type="button" onclick="closeResetModal()" class="btn-lab px-3.5 py-2 rounded-xl text-xs font-medium text-[#ECF1F8]">
           Annulla
         </button>
-        <button type="button" onclick="confirmResetAllData()" class="px-3.5 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-xs font-semibold text-white transition">
+        <button type="button" onclick="confirmResetAllData()" class="px-3.5 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-xs font-semibold text-white transition shadow-lg shadow-red-500/25">
           Sì, azzera tutto
         </button>
       </div>
@@ -1184,53 +1571,51 @@
   <!-- =========================================================
        MODALE KIT PWA & CLOUD (GENERA FILE PRONTI PER GITHUB PAGES)
        ========================================================= -->
-  <div id="pwa-kit-modal" onclick="if (event.target === this) closePwaKitModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="pwa-kit-modal" onclick="if (event.target === this) closePwaKitModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
     <div class="lab-card rounded-3xl max-w-md w-full p-6 space-y-5">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h3 class="text-base font-semibold text-[#F5F5F7]">Kit Pubblicazione PWA & Cloud</h3>
-          <p class="text-xs text-[#8B949E] mt-0.5">File generati automaticamente al 100% gratis per GitHub Pages e Firebase Spark.</p>
+          <p class="text-xs text-[#8B96A8] mt-0.5">File generati automaticamente al 100% gratis per GitHub Pages e Firebase Spark.</p>
         </div>
-        <button type="button" onclick="closePwaKitModal()" aria-label="Chiudi modale" class="text-[#8B949E] hover:text-[#F5F5F7] text-sm px-1">✕</button>
+        <button type="button" onclick="closePwaKitModal()" aria-label="Chiudi modale" class="text-[#8B96A8] hover:text-[#F5F5F7] text-sm px-1 transition">✕</button>
       </div>
 
-      <!-- Download file PWA -->
       <div class="space-y-2">
-        <div class="text-[11px] uppercase tracking-wider text-[#8B949E] font-semibold">1. File PWA da caricare su GitHub insieme a index.html</div>
+        <div class="text-[11px] uppercase tracking-wider text-[#8B96A8] font-semibold">1. File PWA da caricare su GitHub insieme a index.html</div>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="downloadManifestFile()" class="px-3 py-2.5 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-mono text-[#E6EDF3] text-left flex items-center justify-between transition">
+          <button type="button" onclick="downloadManifestFile()" class="btn-lab px-3 py-2.5 rounded-xl text-xs font-mono text-[#ECF1F8] text-left flex items-center justify-between">
             <span>manifest.json</span>
-            <span class="text-[#8B949E]">↓</span>
+            <span class="text-[#8B96A8]">↓</span>
           </button>
-          <button type="button" onclick="downloadServiceWorkerFile()" class="px-3 py-2.5 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-mono text-[#E6EDF3] text-left flex items-center justify-between transition">
+          <button type="button" onclick="downloadServiceWorkerFile()" class="btn-lab px-3 py-2.5 rounded-xl text-xs font-mono text-[#ECF1F8] text-left flex items-center justify-between">
             <span>sw.js</span>
-            <span class="text-[#8B949E]">↓</span>
+            <span class="text-[#8B96A8]">↓</span>
           </button>
-          <button type="button" onclick="downloadPngIcon(192)" class="px-3 py-2.5 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-mono text-[#E6EDF3] text-left flex items-center justify-between transition">
+          <button type="button" onclick="downloadPngIcon(192)" class="btn-lab px-3 py-2.5 rounded-xl text-xs font-mono text-[#ECF1F8] text-left flex items-center justify-between">
             <span>icon-192.png</span>
-            <span class="text-[#8B949E]">↓</span>
+            <span class="text-[#8B96A8]">↓</span>
           </button>
-          <button type="button" onclick="downloadPngIcon(512)" class="px-3 py-2.5 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-mono text-[#E6EDF3] text-left flex items-center justify-between transition">
+          <button type="button" onclick="downloadPngIcon(512)" class="btn-lab px-3 py-2.5 rounded-xl text-xs font-mono text-[#ECF1F8] text-left flex items-center justify-between">
             <span>icon-512.png</span>
-            <span class="text-[#8B949E]">↓</span>
+            <span class="text-[#8B96A8]">↓</span>
           </button>
         </div>
       </div>
 
-      <!-- Regole Firebase Firestore -->
       <div class="space-y-2">
-        <div class="text-[11px] uppercase tracking-wider text-[#8B949E] font-semibold">2. Regole sicurezza Firestore (per classifica live)</div>
-        <button type="button" onclick="copyFirestoreRules()" class="w-full py-2.5 px-3.5 rounded-xl bg-[#0F1115] hover:bg-[#1F242E] border border-white/[0.08] text-xs font-medium text-[#E6EDF3] flex items-center justify-between transition">
+        <div class="text-[11px] uppercase tracking-wider text-[#8B96A8] font-semibold">2. Regole sicurezza Firestore (per classifica live)</div>
+        <button type="button" onclick="copyFirestoreRules()" class="btn-lab w-full py-2.5 px-3.5 rounded-xl text-xs font-medium text-[#ECF1F8] flex items-center justify-between">
           <span>Copia regole Firestore pronte</span>
           <span class="text-[11px] font-mono" style="color: var(--accent);">Copia</span>
         </button>
-        <p class="text-[11px] text-[#8B949E] leading-relaxed">
-          Stato sincronizzazione attuale: <strong id="pwa-kit-cloud-status" class="text-[#E6EDF3]">Modalità Locale</strong> · Progetto configurato: <code class="font-mono text-[#E6EDF3]">kronostem-22</code>.
+        <p class="text-[11px] text-[#8B96A8] leading-relaxed">
+          Stato sincronizzazione attuale: <strong id="pwa-kit-cloud-status" class="text-[#ECF1F8]">Modalità Locale</strong> · Progetto configurato: <code class="font-mono text-[#ECF1F8]">kronostem-22</code>.
         </p>
       </div>
 
       <div class="flex justify-end pt-1">
-        <button type="button" onclick="closePwaKitModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white transition" style="background-color: var(--accent);">
+        <button type="button" onclick="closePwaKitModal()" class="btn-primary-glow px-4 py-2 rounded-xl text-xs font-semibold text-white">
           Chiudi
         </button>
       </div>
@@ -1241,7 +1626,7 @@
   <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
 
   <!-- =========================================================
-       LOGICA APPLICATIVA KRONOSTEM
+       LOGICA APPLICATIVA KRONOSTEM v1.5.1
        ========================================================= -->
   <script>
     "use strict";
@@ -1249,7 +1634,7 @@
     // =========================================================
     // CONFIGURAZIONE APP & FIREBASE SPARK (0 €)
     // =========================================================
-    const APP_VERSION = "1.4.2";
+    const APP_VERSION = "1.5.1";
     const STORAGE_KEY = "kronostem_darklab_v1";
 
     const FIREBASE_CONFIG = {
@@ -1270,9 +1655,9 @@
     };
 
     const PHASE_META = {
-      focus: { label: "Focus",       shortLabel: "FOCUS",       color: "#3B82F6", soft: "rgba(59, 130, 246, 0.14)", glow: "rgba(59, 130, 246, 0.45)" },
-      short: { label: "Pausa breve", shortLabel: "PAUSA BREVE", color: "#10B981", soft: "rgba(16, 185, 129, 0.14)", glow: "rgba(16, 185, 129, 0.45)" },
-      long:  { label: "Pausa lunga", shortLabel: "PAUSA LUNGA", color: "#F59E0B", soft: "rgba(245, 158, 11, 0.14)", glow: "rgba(245, 158, 11, 0.45)" }
+      focus: { label: "Focus",       shortLabel: "FOCUS",       color: "#3B82F6", soft: "rgba(59, 130, 246, 0.15)", glow: "rgba(59, 130, 246, 0.48)", ambient: "rgba(59, 130, 246, 0.15)" },
+      short: { label: "Pausa breve", shortLabel: "PAUSA BREVE", color: "#10B981", soft: "rgba(16, 185, 129, 0.15)", glow: "rgba(16, 185, 129, 0.48)", ambient: "rgba(16, 185, 129, 0.14)" },
+      long:  { label: "Pausa lunga", shortLabel: "PAUSA LUNGA", color: "#F59E0B", soft: "rgba(245, 158, 11, 0.15)", glow: "rgba(245, 158, 11, 0.48)", ambient: "rgba(245, 158, 11, 0.14)" }
     };
 
     const DEFAULT_SUBJECTS = [
@@ -1282,6 +1667,7 @@
       { id: "subj_chimica", name: "Chimica",     color: "#F59E0B" },
       { id: "subj_altro",   name: "Altro",       color: "#64748B" }
     ];
+    const DEFAULT_SUBJECT_IDS = new Set(DEFAULT_SUBJECTS.map((s) => s.id));
 
     const RING_RADIUS = 132;
     const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS; // ~829.38
@@ -1301,6 +1687,8 @@
           soundEnabled: true
         },
         subjects: DEFAULT_SUBJECTS.map((s) => ({ ...s })),
+        activeSubjectId: DEFAULT_SUBJECTS[0].id,
+        quickNote: "",
         tasks: [],
         activeTaskId: null,
         sessions: [], // { id, date: 'YYYY-MM-DD', timestamp, durationMin, subjectId, taskTitle }
@@ -1316,13 +1704,20 @@
     function normalizeState(raw) {
       const def = createDefaultState();
       if (!raw || typeof raw !== "object") return def;
+      const subjects = Array.isArray(raw.subjects) && raw.subjects.length ? raw.subjects : def.subjects;
+      const activeSubjectId = subjects.some((s) => s.id === raw.activeSubjectId)
+        ? raw.activeSubjectId
+        : subjects[0].id;
+
       return {
         ...def,
         ...raw,
         custom: { ...def.custom, ...(raw.custom || {}) },
         settings: { ...def.settings, ...(raw.settings || {}) },
         profile: { ...def.profile, ...(raw.profile || {}) },
-        subjects: Array.isArray(raw.subjects) && raw.subjects.length ? raw.subjects : def.subjects,
+        subjects,
+        activeSubjectId,
+        quickNote: typeof raw.quickNote === "string" ? raw.quickNote : "",
         tasks: Array.isArray(raw.tasks) ? raw.tasks : [],
         sessions: Array.isArray(raw.sessions) ? raw.sessions : []
       };
@@ -1358,9 +1753,11 @@
     let targetEndTime = null;
     let lastRenderedSecond = -1;
     let lastCycleDotsKey = "";
+    let lastEtaMinute = -1;
 
     // Stato UI secondario
     let currentTab = "timer";
+    let tasksDrawerOpen = false;
     let calendarViewDate = new Date();
     let selectedDateKey = getLocalDateKey(new Date());
     let leaderboardRange = "today";
@@ -1378,6 +1775,39 @@
     let cloudReady = false;
     let deferredInstallPrompt = null;
     let pwaInitialized = false;
+
+    // =========================================================
+    // EFFETTI VISUALI PREMIUM (CORONA 60 TACCHE & CARD SPOTLIGHT)
+    // =========================================================
+    function buildDialTicks() {
+      const container = $("dial-ticks");
+      if (!container) return;
+      const parts = [];
+      for (let i = 0; i < 60; i++) {
+        const isMajor = i % 5 === 0;
+        const angle = (i * 6 - 90) * (Math.PI / 180);
+        const rOuter = 152;
+        const rInner = isMajor ? 144.5 : 148;
+        const x1 = (160 + rInner * Math.cos(angle)).toFixed(2);
+        const y1 = (160 + rInner * Math.sin(angle)).toFixed(2);
+        const x2 = (160 + rOuter * Math.cos(angle)).toFixed(2);
+        const y2 = (160 + rOuter * Math.sin(angle)).toFixed(2);
+        const stroke = isMajor ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.085)";
+        const width = isMajor ? "1.4" : "1";
+        parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" />`);
+      }
+      container.innerHTML = parts.join("");
+    }
+
+    function initCardSpotlight() {
+      document.addEventListener("pointermove", (e) => {
+        const card = e.target && e.target.closest ? e.target.closest(".lab-card") : null;
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(1)}px`);
+        card.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(1)}px`);
+      }, { passive: true });
+    }
 
     // =========================================================
     // UTILITÀ DATA, FORMATTAZIONE & UI
@@ -1433,13 +1863,29 @@
       const container = $("toast-container");
       if (!container) return;
       const el = document.createElement("div");
-      el.className = "px-4 py-2 rounded-xl bg-[#1F242E] border border-white/[0.12] text-xs font-medium text-[#F5F5F7] shadow-xl transition-opacity duration-300";
+      el.className = "px-4 py-2 rounded-xl bg-[#1A202E]/95 backdrop-blur-md border border-white/[0.14] text-xs font-medium text-[#F5F5F7] shadow-2xl transition-opacity duration-300";
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = "0";
         setTimeout(() => el.remove(), 300);
       }, 2400);
+    }
+
+    function updateEtaDisplay(force = false) {
+      const etaEl = $("eta-text");
+      if (!etaEl) return;
+      const endMs = isRunning && targetEndTime
+        ? targetEndTime
+        : Date.now() + Math.max(0, remainingSeconds) * 1000;
+      const endDate = new Date(endMs);
+      const minStamp = endDate.getHours() * 60 + endDate.getMinutes();
+      if (!force && minStamp === lastEtaMinute) return;
+      lastEtaMinute = minStamp;
+
+      const hh = String(endDate.getHours()).padStart(2, "0");
+      const mm = String(endDate.getMinutes()).padStart(2, "0");
+      etaEl.textContent = isRunning ? `Fine alle ${hh}:${mm}` : `Fine ~ ${hh}:${mm}`;
     }
 
     // =========================================================
@@ -1508,9 +1954,12 @@
     function renderPresetButtons() {
       document.querySelectorAll(".preset-btn").forEach((btn) => {
         const active = btn.dataset.preset === state.preset;
-        btn.style.backgroundColor = active ? "var(--accent-soft)" : "#181B22";
-        btn.style.borderColor = active ? "var(--accent)" : "rgba(255,255,255,0.08)";
-        btn.style.color = active ? "#F5F5F7" : "#8B949E";
+        btn.style.backgroundColor = active ? "var(--accent-soft)" : "rgba(20, 24, 34, 0.78)";
+        btn.style.borderColor = active ? "var(--accent)" : "rgba(255,255,255,0.085)";
+        btn.style.color = active ? "#F5F5F7" : "#8B96A8";
+        btn.style.boxShadow = active
+          ? "0 0 18px -6px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.14)"
+          : "inset 0 1px 0 rgba(255,255,255,0.04)";
       });
     }
 
@@ -1523,6 +1972,7 @@
       root.style.setProperty("--accent", meta.color);
       root.style.setProperty("--accent-soft", meta.soft);
       root.style.setProperty("--accent-glow", meta.glow);
+      root.style.setProperty("--accent-ambient", meta.ambient);
 
       const badge = $("phase-badge");
       if (badge) {
@@ -1534,7 +1984,8 @@
       document.querySelectorAll(".phase-btn").forEach((btn) => {
         const isCurrent = btn.dataset.phase === phase;
         btn.style.backgroundColor = isCurrent ? meta.soft : "transparent";
-        btn.style.color = isCurrent ? meta.color : "#8B949E";
+        btn.style.color = isCurrent ? meta.color : "#8B96A8";
+        btn.style.boxShadow = isCurrent ? "inset 0 1px 0 rgba(255,255,255,0.12)" : "none";
       });
 
       renderPresetButtons();
@@ -1678,13 +2129,22 @@
       if (currentTab === "class") renderLeaderboard();
     }
 
+    function getActiveSubject() {
+      return state.subjects.find((s) => s.id === state.activeSubjectId)
+        || state.subjects[0]
+        || { id: "subj_altro", name: "Altro", color: "#64748B" };
+    }
+
     function recordCompletedFocusSession(durationMin) {
       const activeTask = state.tasks.find((t) => t.id === state.activeTaskId);
-      const fallbackSubjectId = state.subjects[0] ? state.subjects[0].id : "subj_altro";
-      const subjectId = activeTask ? activeTask.subjectId : fallbackSubjectId;
-      const taskTitle = activeTask ? activeTask.title : "Studio libero";
+      const activeSubj = getActiveSubject();
+
+      let subjectId = activeSubj.id;
+      let taskTitle = (state.quickNote || "").trim() || "Studio libero";
 
       if (activeTask) {
+        subjectId = activeTask.subjectId;
+        taskTitle = activeTask.title;
         activeTask.completedCycles = (activeTask.completedCycles || 0) + 1;
       }
 
@@ -1713,7 +2173,6 @@
         : 0;
       const remainingRatio = 1 - elapsedFraction;
 
-      // Layer 2: arco nero puro (#000000) che cresce in senso orario da ore 12
       const sweptOffset = RING_CIRCUMFERENCE * (1 - elapsedFraction);
       const sweptRing = $("progress-swept");
       if (sweptRing) {
@@ -1721,7 +2180,6 @@
         sweptRing.setAttribute("stroke-dashoffset", sweptOffset.toFixed(2));
       }
 
-      // Layer 3: pallino luminoso posizionato esattamente sul fronte dell'arco nero
       const angleRad = (elapsedFraction * 2 * Math.PI) - (Math.PI / 2);
       const headX = 160 + RING_RADIUS * Math.cos(angleRad);
       const headY = 160 + RING_RADIUS * Math.sin(angleRad);
@@ -1738,11 +2196,14 @@
         const displayEl = $("time-display");
         if (displayEl) displayEl.innerHTML = formattedHtml;
         document.title = `${formattedText} — ${PHASE_META[phase].label} | KronoSTEM`;
+        updateEtaDisplay(forceFull);
       }
 
       if (forceFull) {
         const baseRing = $("progress-base");
         if (baseRing) baseRing.classList.toggle("ring-running", isRunning);
+        const dialHalo = $("dial-halo");
+        if (dialHalo) dialHalo.classList.toggle("dial-halo-running", isRunning);
 
         $("icon-play").classList.toggle("hidden", isRunning);
         $("icon-pause").classList.toggle("hidden", !isRunning);
@@ -1750,14 +2211,22 @@
           ? "Pausa"
           : (remainingSeconds < totalSeconds ? "Riprendi" : "Inizia");
 
+        // Aggiorna etichetta materia attiva + nota/task sotto il cronometro
         const activeTask = state.tasks.find((t) => t.id === state.activeTaskId);
-        const taskLabel = $("active-task-label");
-        if (taskLabel) {
+        const subj = activeTask
+          ? (state.subjects.find((s) => s.id === activeTask.subjectId) || getActiveSubject())
+          : getActiveSubject();
+
+        const dotEl = $("active-subject-dot");
+        const textEl = $("active-subject-text");
+        if (dotEl) dotEl.style.backgroundColor = subj.color;
+        if (textEl) {
           if (activeTask) {
-            const subj = state.subjects.find((s) => s.id === activeTask.subjectId);
-            taskLabel.textContent = subj ? `${subj.name} · ${activeTask.title}` : activeTask.title;
+            textEl.textContent = `${subj.name} · ${activeTask.title}`;
+          } else if ((state.quickNote || "").trim()) {
+            textEl.textContent = `${subj.name} · ${state.quickNote.trim()}`;
           } else {
-            taskLabel.textContent = "Nessuna task selezionata";
+            textEl.textContent = subj.name;
           }
         }
 
@@ -1799,6 +2268,19 @@
     // =========================================================
     // MINI-TIMER RETTANGOLARE (DOCUMENT PiP + FALLBACK FLOTTANTE)
     // =========================================================
+    function returnToMainAppFromMini(closePip = true) {
+      if (currentTab !== "timer") switchTab("timer");
+      try {
+        window.focus();
+      } catch (e) {}
+      if (closePip && pipWindow && !pipWindow.closed) {
+        try {
+          pipWindow.close();
+        } catch (e) {}
+      }
+      closeFloatingMiniTimer();
+    }
+
     async function openMiniTimer() {
       const ratio = totalSeconds > 0 ? Math.max(0, Math.min(1, remainingSeconds / totalSeconds)) : 1;
       const meta = PHASE_META[phase];
@@ -1810,20 +2292,30 @@
             return;
           }
 
-          pipWindow = await window.documentPictureInPicture.requestWindow({
-            width: 300,
-            height: 88
-          });
+          try {
+            pipWindow = await window.documentPictureInPicture.requestWindow({
+              width: 304,
+              height: 90,
+              disallowReturnToOpener: true
+            });
+          } catch (optErr) {
+            pipWindow = await window.documentPictureInPicture.requestWindow({
+              width: 304,
+              height: 90
+            });
+          }
 
           const doc = pipWindow.document;
-          doc.title = "KronoSTEM Mini";
+          doc.title = "KronoSTEM";
+          doc.documentElement.style.setProperty("--pip-soft", meta.soft);
 
           const style = doc.createElement("style");
           style.textContent = `
             *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
             body {
-              background: #0F1115;
-              color: #E6EDF3;
+              position: relative;
+              background: linear-gradient(180deg, #161A24 0%, #0B0E14 100%);
+              color: #ECF1F8;
               font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
               height: 100vh;
               display: flex;
@@ -1831,10 +2323,60 @@
               justify-content: space-between;
               overflow: hidden;
               user-select: none;
+              cursor: pointer;
+            }
+            body::before {
+              content: "";
+              position: absolute;
+              inset: 0;
+              background: radial-gradient(210px circle at 18% 0%, var(--pip-soft, rgba(59,130,246,0.15)), transparent 68%);
+              pointer-events: none;
+              transition: background 0.35s ease;
+            }
+            .close-zone {
+              position: absolute;
+              top: 0;
+              right: 0;
+              width: 46px;
+              height: 36px;
+              display: flex;
+              align-items: flex-start;
+              justify-content: flex-end;
+              padding: 6px 6px 0 0;
+              z-index: 20;
+            }
+            #pip-close {
+              width: 22px;
+              height: 22px;
+              border-radius: 9999px;
+              border: 1px solid rgba(255,255,255,0.18);
+              background: rgba(12, 15, 22, 0.92);
+              color: #ECF1F8;
+              font-size: 11px;
+              line-height: 1;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              opacity: 0;
+              transform: scale(0.82);
+              transition: opacity 0.18s ease, transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+              cursor: pointer;
+            }
+            .close-zone:hover #pip-close,
+            #pip-close:focus-visible {
+              opacity: 1;
+              transform: scale(1);
+            }
+            #pip-close:hover {
+              background: rgba(239, 68, 68, 0.88);
+              border-color: rgba(248, 113, 113, 0.75);
+              color: #FFFFFF;
             }
             .row {
+              position: relative;
+              z-index: 5;
               flex: 1;
-              padding: 8px 14px;
+              padding: 8px 16px;
               display: flex;
               align-items: center;
               justify-content: space-between;
@@ -1849,7 +2391,7 @@
             #pip-phase {
               font-size: 10px;
               font-weight: 600;
-              letter-spacing: 0.14em;
+              letter-spacing: 0.16em;
               color: ${meta.color};
             }
             #pip-dot {
@@ -1857,13 +2399,14 @@
               height: 6px;
               border-radius: 50%;
               background: ${meta.color};
+              box-shadow: 0 0 8px ${meta.glow};
               display: ${isRunning ? "inline-block" : "none"};
             }
             #pip-time {
               font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
               font-size: 34px;
               font-weight: 500;
-              letter-spacing: -0.04em;
+              letter-spacing: -0.045em;
               line-height: 1;
               color: #F5F5F7;
               font-variant-numeric: tabular-nums;
@@ -1880,31 +2423,39 @@
               align-items: center;
               gap: 6px;
             }
-            button {
+            .ctrl-btn {
               height: 36px;
-              border-radius: 10px;
+              border-radius: 11px;
               border: none;
               cursor: pointer;
               font-weight: 600;
               display: inline-flex;
               align-items: center;
               justify-content: center;
+              transition: transform 0.14s ease, filter 0.18s ease;
+            }
+            .ctrl-btn:active {
+              transform: scale(0.95);
             }
             #pip-toggle {
               width: 38px;
               background: ${meta.color};
+              background-image: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 60%);
+              box-shadow: 0 6px 18px -6px ${meta.glow}, inset 0 1px 0 rgba(255,255,255,0.3);
               color: #fff;
               font-size: 13px;
             }
             #pip-plus {
               padding: 0 10px;
-              background: #181B22;
-              color: #E6EDF3;
+              background: linear-gradient(180deg, #1E2432 0%, #151923 100%);
+              color: #ECF1F8;
               border: 1px solid rgba(255,255,255,0.12);
               font-family: ui-monospace, monospace;
               font-size: 11px;
             }
             .bar-track {
+              position: relative;
+              z-index: 5;
               width: 100%;
               height: 5px;
               background: #000000;
@@ -1913,13 +2464,17 @@
               height: 100%;
               width: ${(ratio * 100).toFixed(1)}%;
               background: ${meta.color};
+              box-shadow: 0 0 10px ${meta.glow};
               transition: width 0.3s linear;
             }
           `;
           doc.head.appendChild(style);
 
           doc.body.innerHTML = `
-            <div class="row">
+            <div class="close-zone">
+              <button id="pip-close" type="button" title="Chiudi Mini-Timer" aria-label="Chiudi Mini-Timer">✕</button>
+            </div>
+            <div class="row" title="Clicca per tornare su KronoSTEM">
               <div>
                 <div class="badge-wrap">
                   <span id="pip-phase">${meta.shortLabel}</span>
@@ -1928,8 +2483,8 @@
                 <div id="pip-time">${formatMMSSHtml(remainingSeconds)}</div>
               </div>
               <div class="actions">
-                <button id="pip-toggle" title="Avvia/Pausa">${isRunning ? "❚❚" : "▶"}</button>
-                <button id="pip-plus" title="Aggiungi 5 minuti">+5m</button>
+                <button id="pip-toggle" class="ctrl-btn" type="button" title="Avvia/Pausa">${isRunning ? "❚❚" : "▶"}</button>
+                <button id="pip-plus" class="ctrl-btn" type="button" title="Aggiungi 5 minuti">+5m</button>
               </div>
             </div>
             <div class="bar-track">
@@ -1937,8 +2492,24 @@
             </div>
           `;
 
-          doc.getElementById("pip-toggle").addEventListener("click", toggleTimer);
-          doc.getElementById("pip-plus").addEventListener("click", addFiveMinutes);
+          doc.getElementById("pip-toggle").addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleTimer();
+          });
+          doc.getElementById("pip-plus").addEventListener("click", (e) => {
+            e.stopPropagation();
+            addFiveMinutes();
+          });
+          doc.getElementById("pip-close").addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (pipWindow && !pipWindow.closed) pipWindow.close();
+          });
+
+          doc.body.addEventListener("click", (e) => {
+            if (e.target.closest("button") || e.target.closest(".close-zone")) return;
+            returnToMainAppFromMini(true);
+          });
+
           pipWindow.addEventListener("pagehide", () => { pipWindow = null; });
           return;
         } catch (err) {
@@ -1950,11 +2521,12 @@
       if (floating) {
         floating.classList.remove("hidden");
         updateMiniTimerUI(ratio, true);
-        showToast("Mini-Timer aperto (trascinabile)");
+        showToast("Mini-Timer aperto · Clicca per tornare al Timer");
       }
     }
 
-    function closeFloatingMiniTimer() {
+    function closeFloatingMiniTimer(e) {
+      if (e) e.stopPropagation();
       const floating = $("floating-mini-timer");
       if (floating) floating.classList.add("hidden");
     }
@@ -1967,10 +2539,12 @@
       if (pipWindow && !pipWindow.closed) {
         try {
           const d = pipWindow.document;
+          d.documentElement.style.setProperty("--pip-soft", meta.soft);
           const bar = d.getElementById("pip-bar");
           if (bar) {
             bar.style.width = pct;
             bar.style.background = meta.color;
+            bar.style.boxShadow = `0 0 10px ${meta.glow}`;
           }
           if (updateText) {
             const t = d.getElementById("pip-time");
@@ -1979,8 +2553,16 @@
             const b = d.getElementById("pip-toggle");
             if (t) t.innerHTML = formattedHtml;
             if (p) { p.textContent = meta.shortLabel; p.style.color = meta.color; }
-            if (dot) { dot.style.display = isRunning ? "inline-block" : "none"; dot.style.background = meta.color; }
-            if (b) { b.textContent = isRunning ? "❚❚" : "▶"; b.style.background = meta.color; }
+            if (dot) {
+              dot.style.display = isRunning ? "inline-block" : "none";
+              dot.style.background = meta.color;
+              dot.style.boxShadow = `0 0 8px ${meta.glow}`;
+            }
+            if (b) {
+              b.textContent = isRunning ? "❚❚" : "▶";
+              b.style.backgroundColor = meta.color;
+              b.style.boxShadow = `0 6px 18px -6px ${meta.glow}, inset 0 1px 0 rgba(255,255,255,0.3)`;
+            }
           }
         } catch (e) {}
       }
@@ -2014,34 +2596,49 @@
       const handle = $("mini-drag-handle");
       if (!box || !handle) return;
 
-      let dragging = false;
+      let pointerActive = false;
+      let moved = false;
+      let startX = 0;
+      let startY = 0;
       let offsetX = 0;
       let offsetY = 0;
 
       handle.addEventListener("pointerdown", (e) => {
-        if (e.target.closest("button")) return;
-        dragging = true;
+        if (e.target.closest("button") || e.target.closest("#mini-close-zone")) return;
+        pointerActive = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
         handle.setPointerCapture(e.pointerId);
         const rect = box.getBoundingClientRect();
         offsetX = e.clientX - rect.left;
         offsetY = e.clientY - rect.top;
-        box.style.right = "auto";
-        box.style.bottom = "auto";
-        box.style.left = rect.left + "px";
-        box.style.top = rect.top + "px";
       });
 
       handle.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
+        if (!pointerActive) return;
+        const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+        if (!moved && dist < 5) return;
+        moved = true;
+        box.style.right = "auto";
+        box.style.bottom = "auto";
         const x = Math.max(8, Math.min(window.innerWidth - box.offsetWidth - 8, e.clientX - offsetX));
         const y = Math.max(8, Math.min(window.innerHeight - box.offsetHeight - 8, e.clientY - offsetY));
         box.style.left = x + "px";
         box.style.top = y + "px";
       });
 
-      const stopDrag = () => { dragging = false; };
-      handle.addEventListener("pointerup", stopDrag);
-      handle.addEventListener("pointercancel", stopDrag);
+      handle.addEventListener("pointerup", () => {
+        if (!pointerActive) return;
+        pointerActive = false;
+        if (!moved) {
+          returnToMainAppFromMini(false);
+        }
+      });
+
+      handle.addEventListener("pointercancel", () => {
+        pointerActive = false;
+      });
     }
 
     // =========================================================
@@ -2144,16 +2741,83 @@
     }
 
     // =========================================================
-    // GESTIONE TASK & MATERIE
+    // GESTIONE MATERIA ATTIVA (1-CLICK), NOTA RAPIDA & TASK OPZIONALI
     // =========================================================
+    function renderSubjectChips() {
+      const container = $("subject-chips");
+      if (!container) return;
+
+      container.innerHTML = state.subjects.map((subj) => {
+        const isActive = subj.id === state.activeSubjectId;
+        const safeId = escapeHtml(subj.id);
+        const safeColor = escapeHtml(subj.color);
+        const canDelete = !DEFAULT_SUBJECT_IDS.has(subj.id) && state.subjects.length > 1;
+        const activeStyle = isActive
+          ? `border-color: ${safeColor}; box-shadow: 0 0 16px -6px ${safeColor}, inset 0 1px 0 rgba(255,255,255,0.12);`
+          : "";
+
+        return `
+          <div role="button" tabindex="0" onclick="selectActiveSubject('${safeId}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectActiveSubject('${safeId}'); }" class="subject-chip ${isActive ? "is-active" : ""}" style="${activeStyle}">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${safeColor}; ${isActive ? `box-shadow: 0 0 8px ${safeColor};` : ""}"></span>
+            <span>${escapeHtml(subj.name)}</span>
+            ${canDelete ? `<button type="button" class="chip-del" onclick="deleteSubject('${safeId}', event)" title="Rimuovi materia" aria-label="Rimuovi ${escapeHtml(subj.name)}">×</button>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectActiveSubject(subjectId) {
+      if (!state.subjects.some((s) => s.id === subjectId)) return;
+      state.activeSubjectId = subjectId;
+
+      // Se era attiva una task di un'altra materia, la deseleziona per coerenza
+      if (state.activeTaskId) {
+        const activeTask = state.tasks.find((t) => t.id === state.activeTaskId);
+        if (activeTask && activeTask.subjectId !== subjectId) {
+          state.activeTaskId = null;
+        }
+      }
+
+      saveState();
+      renderSubjectChips();
+      renderSubjectsDropdown();
+      renderTasks();
+      updateTimerUI(true);
+    }
+
+    function deleteSubject(subjectId, e) {
+      if (e) e.stopPropagation();
+      if (state.subjects.length <= 1) return;
+      const target = state.subjects.find((s) => s.id === subjectId);
+      state.subjects = state.subjects.filter((s) => s.id !== subjectId);
+      if (state.activeSubjectId === subjectId) {
+        state.activeSubjectId = state.subjects[0].id;
+      }
+      saveState();
+      renderSubjectChips();
+      renderSubjectsDropdown();
+      renderTasks();
+      updateTimerUI(true);
+      if (target) showToast(`Materia "${target.name}" rimossa`);
+    }
+
+    function updateQuickNote() {
+      const input = $("quick-note-input");
+      if (!input) return;
+      state.quickNote = input.value;
+      saveState();
+      updateTimerUI(true);
+    }
+
     function renderSubjectsDropdown() {
       const select = $("task-subject-select");
       if (!select) return;
-      const prev = select.value;
       select.innerHTML = state.subjects
         .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`)
         .join("");
-      if (prev && state.subjects.some((s) => s.id === prev)) select.value = prev;
+      if (state.subjects.some((s) => s.id === state.activeSubjectId)) {
+        select.value = state.activeSubjectId;
+      }
     }
 
     function addSubject() {
@@ -2168,11 +2832,24 @@
         color: colorInput.value || "#3B82F6"
       };
       state.subjects.push(newSubj);
+      state.activeSubjectId = newSubj.id;
+      if (state.activeTaskId) state.activeTaskId = null;
       saveState();
+
+      renderSubjectChips();
       renderSubjectsDropdown();
-      $("task-subject-select").value = newSubj.id;
+      renderTasks();
+      updateTimerUI(true);
       input.value = "";
-      showToast(`Materia "${name}" aggiunta`);
+      showToast(`Materia "${name}" aggiunta e selezionata`);
+    }
+
+    function toggleTaskDrawer() {
+      tasksDrawerOpen = !tasksDrawerOpen;
+      const body = $("task-drawer-body");
+      const chev = $("task-drawer-chevron");
+      if (body) body.classList.toggle("hidden", !tasksDrawerOpen);
+      if (chev) chev.style.transform = tasksDrawerOpen ? "rotate(180deg)" : "rotate(0deg)";
     }
 
     function addTask(e) {
@@ -2184,27 +2861,40 @@
       const title = (titleInput.value || "").trim();
       if (!title) return;
 
+      const subjId = subjectSelect.value || state.activeSubjectId || state.subjects[0].id;
       const task = {
         id: makeId("tsk"),
         title,
-        subjectId: subjectSelect.value || (state.subjects[0] ? state.subjects[0].id : "subj_altro"),
+        subjectId: subjId,
         estimatedCycles: Math.max(1, parseInt(estInput.value, 10) || 1),
         completedCycles: 0,
         done: false
       };
 
       state.tasks.unshift(task);
-      if (!state.activeTaskId) state.activeTaskId = task.id;
+      state.activeTaskId = task.id;
+      state.activeSubjectId = subjId;
       saveState();
 
       titleInput.value = "";
+      renderSubjectChips();
       renderTasks();
       updateTimerUI(true);
     }
 
     function selectTask(taskId) {
-      state.activeTaskId = state.activeTaskId === taskId ? null : taskId;
+      if (state.activeTaskId === taskId) {
+        state.activeTaskId = null;
+      } else {
+        state.activeTaskId = taskId;
+        const task = state.tasks.find((t) => t.id === taskId);
+        if (task && state.subjects.some((s) => s.id === task.subjectId)) {
+          state.activeSubjectId = task.subjectId;
+        }
+      }
       saveState();
+      renderSubjectChips();
+      renderSubjectsDropdown();
       renderTasks();
       updateTimerUI(true);
     }
@@ -2243,13 +2933,20 @@
     }
 
     function renderTasks() {
+      const openCount = state.tasks.filter((t) => !t.done).length;
+      const badge = $("task-open-badge");
+      if (badge) {
+        badge.textContent = String(openCount);
+        badge.classList.toggle("hidden", openCount === 0);
+      }
+
       const container = $("task-list");
       if (!container) return;
 
       if (state.tasks.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-8 px-4 rounded-2xl border border-dashed border-white/[0.08] text-xs text-[#8B949E]">
-            Nessuna task in lista. Aggiungi un argomento o un esercizio per tracciare i cicli per materia.
+          <div class="text-center py-5 px-4 rounded-2xl border border-dashed border-white/[0.09] bg-black/20 text-xs text-[#8B96A8]">
+            Nessuna task salvata. Puoi usare direttamente le materie qui sopra!
           </div>
         `;
         return;
@@ -2260,9 +2957,9 @@
         const isActive = state.activeTaskId === task.id;
         const safeId = escapeHtml(task.id);
         return `
-          <div onclick="selectTask('${safeId}')" class="group flex items-center justify-between gap-2.5 p-3 rounded-xl border cursor-pointer transition ${
-            isActive ? "bg-[#1F242E]" : "bg-[#0F1115]/70 hover:bg-[#1F242E]/60"
-          }" style="border-color: ${isActive ? "var(--accent)" : "rgba(255,255,255,0.06)"};">
+          <div onclick="selectTask('${safeId}')" class="group flex items-center justify-between gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ${
+            isActive ? "bg-[#1C2230]" : "bg-[#0C0F16]/75 hover:bg-[#171C28]/85"
+          }" style="border-color: ${isActive ? "var(--accent)" : "rgba(255,255,255,0.065)"}; box-shadow: ${isActive ? "0 0 18px -8px var(--accent-glow)" : "none"};">
             <div class="flex items-center gap-2.5 min-w-0">
               <button type="button" onclick="toggleTaskDone('${safeId}', event)" title="Segna completata" aria-label="Segna task completata" class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition" style="${
                 task.done
@@ -2272,11 +2969,11 @@
                 ${task.done ? '<svg class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ""}
               </button>
               <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-medium truncate ${task.done ? "line-through text-[#8B949E]" : "text-[#E6EDF3]"}">
+                <div class="text-xs font-medium truncate ${task.done ? "line-through text-[#8B96A8]" : "text-[#ECF1F8]"}">
                   ${escapeHtml(task.title)}
                 </div>
                 <div class="flex items-center gap-2 mt-0.5">
-                  <span class="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[#E6EDF3]">
+                  <span class="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-white/[0.06] text-[#ECF1F8]">
                     <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${escapeHtml(subj.color)};"></span>
                     ${escapeHtml(subj.name)}
                   </span>
@@ -2286,8 +2983,8 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-              <span class="text-xs font-mono text-[#8B949E]">${task.completedCycles || 0}/${task.estimatedCycles}</span>
-              <button type="button" onclick="deleteTask('${safeId}', event)" title="Elimina task" aria-label="Elimina task" class="opacity-60 hover:opacity-100 text-[#8B949E] hover:text-red-400 text-xs px-1 transition">✕</button>
+              <span class="text-xs font-mono text-[#8B96A8] px-1.5 py-0.5 rounded bg-white/[0.04]">${task.completedCycles || 0}/${task.estimatedCycles}</span>
+              <button type="button" onclick="deleteTask('${safeId}', event)" title="Elimina task" aria-label="Elimina task" class="opacity-60 hover:opacity-100 text-[#8B96A8] hover:text-red-400 text-xs px-1 transition">✕</button>
             </div>
           </div>
         `;
@@ -2386,9 +3083,11 @@
       const monthName = new Intl.DateTimeFormat("it-IT", { month: "long", year: "numeric" }).format(calendarViewDate);
       $("calendar-month-title").textContent = monthName;
 
-      const countByDate = {};
+      const statsByDate = {};
       state.sessions.forEach((s) => {
-        countByDate[s.date] = (countByDate[s.date] || 0) + 1;
+        if (!statsByDate[s.date]) statsByDate[s.date] = { count: 0, mins: 0 };
+        statsByDate[s.date].count += 1;
+        statsByDate[s.date].mins += s.durationMin;
       });
 
       const firstDay = new Date(year, month, 1);
@@ -2404,19 +3103,22 @@
 
       for (let d = 1; d <= daysInMonth; d++) {
         const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const count = countByDate[key] || 0;
+        const info = statsByDate[key] || { count: 0, mins: 0 };
         const isSelected = key === selectedDateKey;
         const isToday = key === todayKey;
+        const titleTip = info.count > 0
+          ? `${key}: ${formatMinutesReadable(info.mins)} (${info.count} ${info.count === 1 ? "ciclo" : "cicli"})`
+          : `${key}: nessun ciclo`;
 
         html += `
-          <button type="button" onclick="selectCalendarDay('${key}')" class="h-12 sm:h-14 rounded-xl border flex flex-col items-center justify-center gap-1.5 transition ${
-            isSelected ? "bg-[#1F242E]" : "bg-[#0F1115]/75 hover:bg-[#1F242E]/70"
+          <button type="button" onclick="selectCalendarDay('${key}')" title="${titleTip}" class="h-12 sm:h-14 rounded-xl border flex flex-col items-center justify-center gap-1.5 transition ${
+            isSelected ? "bg-[#1E2535]" : (info.count > 0 ? "bg-[#111622]/90 hover:bg-[#1A2130]" : "bg-[#0B0E15]/75 hover:bg-[#161B27]/80")
           }" style="border-color: ${
-            isSelected ? "var(--accent)" : (isToday ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.05)")
-          };">
-            <span class="text-xs font-mono ${isToday ? "font-bold text-[#F5F5F7]" : "text-[#E6EDF3]/85"}">${d}</span>
+            isSelected ? "var(--accent)" : (isToday ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.06)")
+          }; box-shadow: ${isSelected ? "0 0 16px -6px var(--accent-glow)" : "none"};">
+            <span class="text-xs font-mono ${isToday ? "font-bold text-white" : "text-[#ECF1F8]/85"}">${d}</span>
             <span class="w-2.5 h-2.5 rounded-full" style="${
-              count > 0
+              info.count > 0
                 ? "background-color: var(--accent); box-shadow: 0 0 8px var(--accent-glow);"
                 : "border: 1.5px solid rgba(255,255,255,0.22); background: transparent;"
             }"></span>
@@ -2447,8 +3149,8 @@
       const logEl = $("day-session-log");
 
       if (sessions.length === 0) {
-        breakdownEl.innerHTML = `<div class="text-xs text-[#8B949E] py-3 px-3.5 rounded-xl bg-[#0F1115]/60 border border-white/[0.05]">Nessuna sessione registrata in questa data.</div>`;
-        logEl.innerHTML = `<div class="text-xs text-[#8B949E] py-3 px-3.5 rounded-xl bg-[#0F1115]/60 border border-white/[0.05]">—</div>`;
+        breakdownEl.innerHTML = `<div class="text-xs text-[#8B96A8] py-3 px-3.5 rounded-xl bg-black/25 border border-white/[0.05]">Nessuna sessione registrata in questa data.</div>`;
+        logEl.innerHTML = `<div class="text-xs text-[#8B96A8] py-3 px-3.5 rounded-xl bg-black/25 border border-white/[0.05]">—</div>`;
         return;
       }
 
@@ -2464,13 +3166,13 @@
         const subj = state.subjects.find((x) => x.id === subjId) || { name: "Altro", color: "#64748B" };
         const pct = totalMins > 0 ? Math.round((info.mins / totalMins) * 100) : 0;
         return `
-          <div class="space-y-1">
+          <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs">
-              <span class="flex items-center gap-1.5 text-[#E6EDF3] font-medium">
+              <span class="flex items-center gap-1.5 text-[#ECF1F8] font-medium">
                 <span class="w-2 h-2 rounded-full" style="background-color: ${escapeHtml(subj.color)};"></span>
                 ${escapeHtml(subj.name)}
               </span>
-              <span class="font-mono text-[#8B949E]">${formatMinutesReadable(info.mins)} · ${info.cycles}c (${pct}%)</span>
+              <span class="font-mono text-[#8B96A8]">${formatMinutesReadable(info.mins)} · ${info.cycles}c (${pct}%)</span>
             </div>
             <div class="w-full h-1.5 rounded-full bg-black/70 overflow-hidden">
               <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${escapeHtml(subj.color)};"></div>
@@ -2483,17 +3185,17 @@
         const subj = state.subjects.find((x) => x.id === s.subjectId) || { name: "Altro", color: "#64748B" };
         const timeStr = new Intl.DateTimeFormat("it-IT", { hour: "2-digit", minute: "2-digit" }).format(new Date(s.timestamp));
         return `
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0F1115]/75 border border-white/[0.05] text-xs">
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/30 border border-white/[0.06] text-xs">
             <div class="min-w-0">
-              <div class="text-[#E6EDF3] truncate">${escapeHtml(s.taskTitle || "Studio libero")}</div>
-              <div class="text-[11px] text-[#8B949E] flex items-center gap-1.5 mt-0.5">
+              <div class="text-[#ECF1F8] truncate">${escapeHtml(s.taskTitle || "Studio libero")}</div>
+              <div class="text-[11px] text-[#8B96A8] flex items-center gap-1.5 mt-0.5">
                 <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${escapeHtml(subj.color)};"></span>
                 <span>${escapeHtml(subj.name)}</span>
                 <span>·</span>
                 <span class="font-mono">${timeStr}</span>
               </div>
             </div>
-            <span class="font-mono font-semibold text-[#E6EDF3] shrink-0">+${s.durationMin}m</span>
+            <span class="font-mono font-semibold text-[#ECF1F8] shrink-0">+${s.durationMin}m</span>
           </div>
         `;
       }).join("");
@@ -2507,7 +3209,7 @@
     }
 
     // =========================================================
-    // CLASSE & CLASSIFICA CON SPIA RADIO "ON AIR"
+    // CLASSE & CLASSIFICA CON SPIA RADIO "ON AIR" & BARRA PODIO
     // =========================================================
     function generateClassCode() {
       return "KRN-" + Math.floor(1000 + Math.random() * 9000);
@@ -2646,7 +3348,8 @@
       document.querySelectorAll(".lb-range-btn").forEach((btn) => {
         const active = btn.dataset.range === leaderboardRange;
         btn.style.backgroundColor = active ? "var(--accent-soft)" : "transparent";
-        btn.style.color = active ? "var(--accent)" : "#8B949E";
+        btn.style.color = active ? "var(--accent)" : "#8B96A8";
+        btn.style.boxShadow = active ? "inset 0 1px 0 rgba(255,255,255,0.12)" : "none";
       });
 
       const listEl = $("leaderboard-list");
@@ -2654,9 +3357,9 @@
 
       if (!state.classroom) {
         listEl.innerHTML = `
-          <div class="text-center py-12 px-4 rounded-2xl border border-dashed border-white/[0.08]">
-            <div class="text-sm font-medium text-[#E6EDF3]">Nessuna classe attiva</div>
-            <p class="text-xs text-[#8B949E] mt-1 max-w-sm mx-auto">
+          <div class="text-center py-12 px-4 rounded-2xl border border-dashed border-white/[0.09] bg-black/20">
+            <div class="text-sm font-medium text-[#ECF1F8]">Nessuna classe attiva</div>
+            <p class="text-xs text-[#8B96A8] mt-1 max-w-sm mx-auto">
               Crea una classe a sinistra o inserisci il codice invito di un amico per visualizzare la classifica e chi è in Focus in diretta.
             </p>
           </div>
@@ -2734,10 +3437,16 @@
       }
 
       members.sort((a, b) => b.mins - a.mins || b.cycles - a.cycles);
+      const leaderMins = Math.max(1, members[0] ? members[0].mins : 1);
 
       listEl.innerHTML = members.map((m, idx) => {
         const rank = idx + 1;
         const medal = rank === 1 ? "🥇" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : `#${rank}`));
+        const barPct = m.mins > 0 ? Math.max(4, Math.round((m.mins / leaderMins) * 100)) : 0;
+
+        const podiumBorder = m.isMe
+          ? "var(--accent)"
+          : (rank === 1 ? "rgba(250, 204, 21, 0.28)" : (rank === 2 ? "rgba(203, 213, 225, 0.2)" : (rank === 3 ? "rgba(251, 146, 60, 0.2)" : "rgba(255,255,255,0.065)")));
 
         const liveHtml = m.inFocus
           ? `<span class="inline-flex items-center gap-2 ml-2 text-[11px] font-medium" style="color: var(--accent);">
@@ -2747,25 +3456,31 @@
           : "";
 
         return `
-          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition ${
-            m.isMe ? "bg-[#1F242E]" : "bg-[#0F1115]/75"
-          }" style="border-color: ${m.isMe ? "var(--accent)" : "rgba(255,255,255,0.06)"};">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-8 text-center font-mono text-sm font-semibold text-[#E6EDF3] shrink-0">${medal}</div>
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center">
-                  <span class="text-sm font-semibold text-[#F5F5F7] truncate">${escapeHtml(m.nickname)}</span>
-                  ${m.isMe ? '<span class="ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.08] text-[#8B949E]">TU</span>' : ""}
-                  ${liveHtml}
+          <div class="p-3.5 rounded-2xl border transition ${
+            m.isMe ? "bg-[#1C2232]/90" : "bg-[#0C0F16]/80"
+          }" style="border-color: ${podiumBorder}; box-shadow: ${m.isMe ? "0 0 22px -10px var(--accent-glow)" : "none"};">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-8 text-center font-mono text-sm font-semibold text-[#ECF1F8] shrink-0">${medal}</div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center">
+                    <span class="text-sm font-semibold text-[#F5F5F7] truncate">${escapeHtml(m.nickname)}</span>
+                    ${m.isMe ? '<span class="ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.08] text-[#9AA5B8]">TU</span>' : ""}
+                    ${liveHtml}
+                  </div>
+                  <div class="text-[11px] text-[#8B96A8] mt-0.5">
+                    ${m.cycles} ${m.cycles === 1 ? "ciclo" : "cicli"} · Streak ${m.streak}g
+                  </div>
                 </div>
-                <div class="text-[11px] text-[#8B949E] mt-0.5">
-                  ${m.cycles} ${m.cycles === 1 ? "ciclo" : "cicli"} · Streak ${m.streak}g
-                </div>
+              </div>
+
+              <div class="text-right shrink-0">
+                <div class="text-sm sm:text-base font-mono font-semibold text-[#F5F5F7]">${formatMinutesReadable(m.mins)}</div>
               </div>
             </div>
 
-            <div class="text-right shrink-0">
-              <div class="text-sm sm:text-base font-mono font-semibold text-[#F5F5F7]">${formatMinutesReadable(m.mins)}</div>
+            <div class="mt-2.5 ml-11 h-1 rounded-full bg-black/60 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500" style="width: ${barPct}%; background: ${m.isMe ? "var(--accent)" : "rgba(148, 163, 184, 0.45)"};"></div>
             </div>
           </div>
         `;
@@ -2979,7 +3694,7 @@
         start_url: "./",
         scope: "./",
         display: "standalone",
-        background_color: "#0F1115",
+        background_color: "#0B0D12",
         theme_color: "#0F1115",
         icons: [
           { src: "./icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
@@ -2992,7 +3707,7 @@
     function downloadServiceWorkerFile() {
       const swCode = [
         "// KronoSTEM Service Worker — Network-First per aggiornamenti automatici + supporto offline",
-        "const CACHE_NAME = 'kronostem-cache-v2';",
+        "const CACHE_NAME = 'kronostem-cache-v3';",
         "const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];",
         "",
         "self.addEventListener('install', (event) => {",
@@ -3112,7 +3827,8 @@
         if (!btn) return;
         const active = t === currentTab;
         btn.style.backgroundColor = active ? "var(--accent-soft)" : "transparent";
-        btn.style.color = active ? "var(--accent)" : "#8B949E";
+        btn.style.color = active ? "var(--accent)" : "#8B96A8";
+        btn.style.boxShadow = active ? "inset 0 1px 0 rgba(255,255,255,0.14)" : "none";
       });
     }
 
@@ -3129,18 +3845,15 @@
       if (!inZen) {
         if (currentTab !== "timer") switchTab("timer");
 
-        // Fase 1 (0ms): Dashboard arretra dietro il blackout nero puro
         body.classList.remove("zen-exiting", "zen-blackout-lift", "zen-curtain-instant", "zen-entering");
         body.classList.add("zen-blackout");
 
-        // Fase 2 (210ms): Nel nero assoluto prepara la stanza 3D con la sfera spenta
         zenTimers.push(setTimeout(() => {
           body.classList.add("zen-mode", "zen-orb-hidden");
           body.classList.remove("zen-orb-lit");
           void body.offsetWidth;
         }, 210));
 
-        // Fase 3 (280ms): Rimuove il velo e illumina la sfera 3D nello spazio buio
         zenTimers.push(setTimeout(() => {
           body.classList.add("zen-curtain-instant");
           body.classList.remove("zen-blackout");
@@ -3159,7 +3872,6 @@
           body.classList.remove("zen-entering");
         }, 2600));
       } else {
-        // Uscita fluida speculare con blackout dimezzato
         body.classList.remove("zen-entering", "zen-curtain-instant", "zen-blackout-lift");
         body.classList.add("zen-exiting", "zen-blackout");
 
@@ -3256,16 +3968,6 @@
     }
 
     function copyToClipboard(text, successMsg) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text)
-          .then(() => showToast(successMsg))
-          .catch(() => fallbackCopy(text, successMsg));
-      } else {
-        fallbackCopy(text, successMsg);
-      }
-    }
-
-    function fallbackCopy(text, successMsg) {
       try {
         const ta = document.createElement("textarea");
         ta.value = text;
@@ -3273,16 +3975,25 @@
         ta.style.opacity = "0";
         document.body.appendChild(ta);
         ta.select();
-        document.execCommand("copy");
+        const ok = document.execCommand("copy");
         document.body.removeChild(ta);
-        showToast(successMsg);
-      } catch (e) {
+        if (ok) {
+          showToast(successMsg);
+          return;
+        }
+      } catch (e) {}
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => showToast("Impossibile copiare automaticamente"));
+      } else {
         showToast("Impossibile copiare automaticamente");
       }
     }
 
     // =========================================================
-    // EVENTI GLOBALI (TASTIERA & VISIBILITÀ SCHEDA)
+    // EVENTI GLOBALI (TASTIERA, VISIBILITÀ SCHEDA & ETA REFRESH)
     // =========================================================
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
@@ -3327,6 +4038,10 @@
       if (!document.hidden && isRunning) tickTimer();
     });
 
+    setInterval(() => {
+      if (!isRunning) updateEtaDisplay(false);
+    }, 30000);
+
     // =========================================================
     // ESPOSIZIONE HANDLER GLOBALI & AVVIO
     // =========================================================
@@ -3345,6 +4060,10 @@
       updateSettings,
       playDoubleBeep,
       requestNotificationPermission,
+      selectActiveSubject,
+      deleteSubject,
+      updateQuickNote,
+      toggleTaskDrawer,
       addSubject,
       addTask,
       selectTask,
@@ -3386,6 +4105,7 @@
       $("toggle-auto-break").checked = !!state.settings.autoStartBreak;
       $("toggle-auto-focus").checked = !!state.settings.autoStartFocus;
       $("toggle-sound").checked = state.settings.soundEnabled !== false;
+      $("quick-note-input").value = state.quickNote || "";
       $("app-version-label").textContent = `v${APP_VERSION}`;
 
       try {
@@ -3397,6 +4117,7 @@
       } catch (e) {}
 
       applyPhaseTheme();
+      renderSubjectChips();
       renderSubjectsDropdown();
       renderTasks();
       updateNotificationButton();
@@ -3406,6 +4127,8 @@
       renderClassroomView();
     }
 
+    buildDialTicks();
+    initCardSpotlight();
     initDraggableMiniTimer();
     initPWA();
     initUI();
